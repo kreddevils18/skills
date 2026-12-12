@@ -1,0 +1,51 @@
+{
+  "skill": "explainer-infographic",
+  "auditedAt": "2026-12-12",
+  "auditor": "manual review with skill-creator quick_validate.py (ak:skill-creator audit scripts not run)",
+  "skillMdSha256": "2ccc3ef9c803e0e4e10aa7310a5d4fd3847858ff5ee8a4943d42656cc88c1387",
+  "result": "pass",
+  "checks": [
+    {
+      "id": "structure",
+      "name": "Structure and frontmatter",
+      "result": "pass",
+      "detail": "quick_validate.py: Skill is valid. Folder holds SKILL.md and README.md only. No symlinks."
+    },
+    {
+      "id": "prompt-lint",
+      "name": "Prompt lint and routing",
+      "result": "pass",
+      "detail": "Manual read: one job, description names when to load it, no routing to other skills. lint_cruft.py not run."
+    },
+    {
+      "id": "executable-code",
+      "name": "Executable code",
+      "result": "pass",
+      "detail": "No scripts, binaries or install hooks. The template is static HTML with an empty DCLogic class and a support.js include that the Claude Design canvas provides."
+    },
+    {
+      "id": "secrets",
+      "name": "Secrets and private data",
+      "result": "pass",
+      "detail": "No tokens, keys or private paths. The only personal detail is the author's public X handle as the default footer, which the README states."
+    },
+    {
+      "id": "network",
+      "name": "Network and data exfiltration",
+      "result": "pass",
+      "detail": "Sends no data anywhere. The template loads Google Fonts (fonts.googleapis.com) and nothing else."
+    },
+    {
+      "id": "instruction-safety",
+      "name": "Instruction safety",
+      "result": "pass",
+      "detail": "No instruction overrides or hidden characters (checked for zero-width and bidi characters). Forbids invented stats and copying other creators' branding."
+    },
+    {
+      "id": "dependencies",
+      "name": "Dependencies",
+      "result": "pass",
+      "detail": "Renders on a Claude Design canvas; elsewhere the template works as plain HTML. No packages."
+    }
+  ]
+}

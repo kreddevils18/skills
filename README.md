@@ -13,6 +13,7 @@ Some of them are also listed, with install commands and the full instructions, a
 | [test-audit](skills/test-audit) | Dev | Classifies every test in a suite as retain, fix, consolidate or delete with evidence, then writes a cleanup plan. |
 | [in-your-own-words](skills/in-your-own-words) | Thinking | Restates your goal and problem in the agent's own words (in Vietnamese) so you can correct it before work starts. |
 | [organization-sameas](skills/organization-sameas) | Marketing | Decides which official profiles belong in a site's schema.org `sameAs`, ships the change and proves it is live. |
+| [explainer-infographic](skills/explainer-infographic) | Design | Turns a list, workflow, comparison or set of numbers into one sticker-card explainer image for an X post, on a Claude Design canvas. |
 
 ## Install
 
@@ -68,6 +69,7 @@ Results live in [`audits/`](audits), one JSON file per skill. Each records the S
 | test-audit | Pass, 7 of 7 checks | 2026-12-04 |
 | in-your-own-words | Pass, 7 of 7 checks | 2026-12-04 |
 | organization-sameas | Pass, 7 of 7 checks | 2026-12-04 |
+| explainer-infographic | Pass, 7 of 7 checks | 2026-12-12 |
 
 ## Layout
 
