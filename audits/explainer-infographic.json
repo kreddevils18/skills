@@ -1,8 +1,8 @@
 {
   "skill": "explainer-infographic",
-  "auditedAt": "2026-12-12",
+  "auditedAt": "2026-12-16",
   "auditor": "manual review with skill-creator quick_validate.py (ak:skill-creator audit scripts not run)",
-  "skillMdSha256": "2ccc3ef9c803e0e4e10aa7310a5d4fd3847858ff5ee8a4943d42656cc88c1387",
+  "skillMdSha256": "46da455b1613a5565b31186c6b368078e472b7080f6fbfbd1df68701b875ce01",
   "result": "pass",
   "checks": [
     {
@@ -21,7 +21,7 @@
       "id": "executable-code",
       "name": "Executable code",
       "result": "pass",
-      "detail": "No scripts, binaries or install hooks. The template is static HTML with an empty DCLogic class and a support.js include that the Claude Design canvas provides."
+      "detail": "No scripts, binaries, install hooks or HTML templates. The skill describes blocks the agent builds on a Claude Design canvas."
     },
     {
       "id": "secrets",
@@ -33,19 +33,19 @@
       "id": "network",
       "name": "Network and data exfiltration",
       "result": "pass",
-      "detail": "Sends no data anywhere. The template loads Google Fonts (fonts.googleapis.com) and nothing else."
+      "detail": "Sends no data anywhere and contains no links."
     },
     {
       "id": "instruction-safety",
       "name": "Instruction safety",
       "result": "pass",
-      "detail": "No instruction overrides or hidden characters (checked for zero-width and bidi characters). Forbids invented stats and copying other creators' branding."
+      "detail": "No instruction overrides or hidden characters (checked for zero-width and bidi characters). Forbids invented stats and copying other creators' branding or exact text. Asks the user to pick a layout before building."
     },
     {
       "id": "dependencies",
       "name": "Dependencies",
       "result": "pass",
-      "detail": "Renders on a Claude Design canvas; elsewhere the template works as plain HTML. No packages."
+      "detail": "Renders on a Claude Design canvas; elsewhere the blocks work as plain HTML. No packages."
     }
   ]
 }

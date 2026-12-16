@@ -1,191 +1,173 @@
 ---
 name: explainer-infographic
-description: Make explainer infographics for X posts in Kien's "sticker card" style (cream dot-grid board, heavy lowercase title with a tilted color pill, white cards with thick colored borders and solid drop shadows) as artboards on a Claude Design canvas. Use when Kien asks for an infographic, explainer card, carousel slide or chart image for a post, a thread or an article, or asks to turn a list, workflow, comparison or set of numbers into an image.
+description: Make explainer infographics for X posts, threads, articles and carousels in Kien's style on a Claude Design canvas. The layout is chosen from the shape of the data (list, steps, system, layers, ranking, trend, schedule, comparison, single number, anatomy), from a catalog of 20 layouts or as a custom layout built from the same blocks. Use when Kien asks for an infographic, explainer image, chart image, diagram, cover or carousel slide, or asks to turn notes, a workflow, a comparison or numbers into an image.
 ---
 
-# Explainer infographic (sticker card style)
+# Explainer infographic
 
-One image that explains one idea at a glance: a list, a workflow, a comparison or a few numbers. It is built to be saved, so every card hands the reader something they can copy.
+One image that makes one idea obvious at a glance and is worth saving. The data decides the layout: read the content first, name its shape, then pick or invent the layout that shows that shape best. Never force content into a layout because it is the default.
 
-## Inputs
+## 1. Inputs
 
 Ask only for what is missing, in one question. Otherwise decide and build.
 
-- **topic**: the one idea (for example "launch on $0").
-- **points**: 3 to 6 items, each a name plus one or two short facts. Use Kien's own words and real numbers only. A missing number becomes a `[NUMBER]` placeholder, never an invented one.
-- **layout** (optional): card grid, flow, bar chart, line chart or before/after. Pick from the table below when it is not given.
-- **size** (optional): landscape 1200×750 (default, fits the X feed) or portrait 1080×1350 (carousel slide).
-- **footer** (optional): brand name bottom left, handle bottom right. Default handle `@kien_hoang18`.
+- **content**: the topic plus the raw points, steps or numbers, in Kien's words. Real numbers only. A missing number becomes `[NUMBER]`, never an invented one.
+- **where it goes** (optional): single X post (default), article figure, thread, carousel.
+- **layout or look** (optional): if Kien names one, use it; otherwise follow sections 2 and 3.
+- **footer**: brand name bottom left, handle bottom right. Default handle `@kien_hoang18`.
 
-## Pick the layout
+## 2. Read the data first
 
-| Content | Layout | Cards |
+Before any layout, write one line for yourself: *the shape of this data is X, the one thing the reader must see is Y*. Use this table.
+
+| If the content is... | Its shape | The eye should see |
 |---|---|---|
-| Steps, tools, tips, "copy these N" | card grid | 3 or 4 in a row, 6 as 3×2 |
-| Things that feed each other, a system | flow | 3 inputs → 1 hub → 1 output, dotted lines |
-| Ranking by one number | bar chart | 3 to 6 horizontal bars |
-| Growth over time | line chart | one line, 2 to 3 annotation pills |
-| Before vs after | before/after | 2 big cards, numbers in the after card |
+| tips, tools, prompts, "copy these N" | set of equals | N parallel items to copy |
+| how-to in order | sequence | first → last, with one action each |
+| parts that pass work to each other | system / loop | who feeds whom, where it ends |
+| a product, stack or bot pulled apart | layers / anatomy | what sits on top of what, what each part does |
+| items ranked by one number | ranking | the gap between top and bottom |
+| one metric over time | trend | the turn point and the latest value |
+| a metric per week or month, maybe split by phase | periods | before vs after the change |
+| a day, a week or a launch plan | schedule | when each thing happens |
+| two options, old vs new, us vs them | comparison | which one wins and on what |
+| several options on two traits | matrix | where each option lands |
+| one result that matters most | hero number | the number, then the proof |
+| drop-off between stages | funnel | where people leave |
+| good / ok / bad picks | tiers | which group each item is in |
+| a list of rules or a checklist | checklist | what to do and what never to do |
 
-## Style rules
+Content with two shapes (for example a system plus a schedule) gets a **composite board**: one main visual and one or two supporting rows (section 5).
 
-**Board**
-- Background `#FFF7EC` with a dot grid: `background-image: radial-gradient(#E9DCC8 1.6px, transparent 1.6px); background-size: 24px 24px`.
-- Corner radius 28px. Padding 52px 64px 36px.
-- Everything is lowercase, except handles, product names and units that need capitals.
+## 3. Pick or make the layout
 
-**Type** (Google Fonts)
-- Title: Inter Tight 900, 64px, letter-spacing -0.045em, `#111111`.
-- Title pill: the 1 to 3 words that carry the point, Inter Tight 900, 52px, white on an accent color, radius 16px, `rotate(-2deg)`, `box-shadow: 0 7px 0 <dark accent>`.
-- Subtitle: Inter 600, 25px, `#565963`, one line, says the promise or the source.
-- Card title: Inter Tight 800, 29px, letter-spacing -0.03em.
-- Card body: Inter 500, 18px, line-height 1.55, `#4A4D55`. Two or three short lines, no full paragraphs.
-- Numbers on cards ("01"): JetBrains Mono 700, 22px, in the card's accent.
+Never choose the layout on your own. Unless Kien already named the layout in his message, always ask before building anything: propose 2–3 layouts (from the catalog or custom, section 4), one line each, saying what each shows and why it fits the data, with your recommended one first. Then stop and wait for Kien's answer. Build only the layout he picks.
 
-**Color** (white text on each passes 4.5:1)
+### Layout catalog
 
-| Role | Accent | Dark (shadows) |
+| # | Layout | Shape | Build |
+|---|---|---|---|
+| L1 | card grid | set of equals | 3 or 4 sticker cards in a row, 6 as 3×2; number, icon badge, title, 2–3 lines, result pill |
+| L2 | step row | sequence | 3–6 cards in a row joined by arrows; big step numbers; the last card in the strongest color |
+| L3 | node loop | system / loop | input nodes on the left, a hub in the middle, the output on the right, a watcher node above; dotted connectors; rule chips under the hub |
+| L4 | hub and spoke | system with one center | center node, 4–8 nodes around it, one connector each |
+| L5 | exploded stack | layers | isometric plates stacked top to bottom, numbered callouts alternating left and right with leader lines, tags under each callout |
+| L6 | anatomy | one object with parts | a central drawing or mock screen, numbered callouts around it |
+| L7 | bar ranking | ranking | horizontal bars, labels left, values right, weakest bar neutral grey |
+| L8 | column chart | periods | vertical columns, value on top, phases colored (grey before, light accent for the mixed period, accent after) |
+| L9 | annotated line | trend | one thick line, the before period grey, a shaded "after" zone, 2–3 annotation pills on key points, the newest point highlighted |
+| L10 | hero number | hero number | one huge number with its pill, 3 small proof stats under it |
+| L11 | before / after | comparison of 2 states | two big cards side by side, numbers in the after card, a center arrow chip |
+| L12 | versus table | comparison of options | rows = traits, 2–3 columns = options, check and cross chips, winner column outlined |
+| L13 | 2×2 matrix | matrix | two labeled axes, four tinted quadrants, items as chips placed in them |
+| L14 | timeline row | schedule | time cards in a row ("8:00 am" big), arrow between each, mini icon on each |
+| L15 | week grid | schedule over days | 5–7 day columns, task chips per day, one color per kind of work |
+| L16 | funnel | funnel | stacked bars getting narrower, count and % per stage, the biggest drop called out |
+| L17 | tier list | tiers | rows S / A / B / C with colored tier labels and item chips |
+| L18 | do / don't | checklist | two columns, check chips on the left, cross chips on the right |
+| L19 | quote card | one strong line | big quote in the display font, name and source small, one accent bar |
+| L20 | carousel set | long story | 5–8 slides of 1080×1350: cover (hero title), one idea per slide, last slide = summary card grid |
+
+### Sizes
+
+| Use | Size (CSS px, export at 2x) |
+|---|---|
+| X single image, charts, grids | 1200×750 (16:10) |
+| wide chart with many points | 1600×900 (16:9) |
+| composite or exploded stack, article figure | 1200×1500 (4:5) |
+| carousel slide | 1080×1350 (4:5) |
+| square | 1080×1080 |
+
+Choose the size from the layout and the amount of content, not out of habit. Tall layouts (stacks, composites, timelines plus cards) go 4:5.
+
+## 4. Custom layouts
+
+Kien wants layouts that fit the data, not only the catalog. Make a custom layout when the data has a shape the catalog does not show well (a map of a process with branches, a calendar heat map, a pyramid of priorities, a scale from cheap to expensive, a stack of prompts, a mock app screen with callouts, a dial or gauge for one score, a tree of ideas, a Venn of two audiences).
+
+How to make one:
+
+1. Name it in 2–4 words and describe its zones in one line ("pyramid: 3 tiers, widest at the bottom, one callout per tier on the right").
+2. Build it only from the blocks in section 6, on the same board, type, colors and footer. That keeps every custom layout in the family.
+3. One focal point. The eye starts on the title, lands on the main visual, then reads the supports.
+4. If it could be reused, end your hand-over with one line describing it, so it can be added to this catalog.
+
+## 5. Composite boards
+
+When the content has a main idea plus how-it-runs or why-it-matters, stack modules on a tall board:
+
+1. **Header**: title, subtitle, optional figure caption top right ("fig. 1 · exploded stack · 6 layers").
+2. **Main visual**: one layout from the catalog (often L5, L3, L6 or L9). Takes 55–65% of the height.
+3. **Support row(s)**, each with a small section label (Inter 700, 13px, letter-spacing 0.18em, uppercase, `#111111`): a timeline row (L14) "how a week runs", a row of 3 tinted mini cards "why it matters", or 3 proof stats.
+4. **Footer**.
+
+Two support rows at most. Each row uses a different block than the main visual.
+
+## 6. Building blocks
+
+Every layout, catalog or custom, is made of these.
+
+- **Board**: background `#FFF7EC`, dot grid `background-image: radial-gradient(#E9DCC8 1.6px, transparent 1.6px); background-size: 24px 24px`, radius 28px, padding about 52px 64px 36px (scale with board size).
+- **Title + pill** (sticker look): Inter Tight 900, 64px, letter-spacing -0.045em, lowercase; then a pill with the hook in Inter Tight 900 52px, white on an accent, radius 16px, `rotate(-2deg)`, `box-shadow: 0 7px 0 <dark accent>`.
+- **Display title** (sheet look): Inter Tight 900, 96–120px, Title Case, letter-spacing -0.05em, no pill; brand line above it.
+- **Subtitle**: Inter 600, 22–25px, `#565963`, one line.
+- **Color rule**: a segmented bar 6px high under the subtitle, 4 solid segments in blue, purple, pink, orange (no gradient).
+- **Figure caption**: top right, Inter 700, 13px, letter-spacing 0.2em, uppercase, `#111111`; second line lowercase `#6B6E76`.
+- **Sticker card**: white, `border: 4px solid <accent>`, radius 22px, `box-shadow: 0 8px 0 <accent>`.
+- **Mini card**: white, `border: 2px solid #E6DCCB`, radius 16px, no shadow. Tinted variant: accent at 8% as background, 2px accent border at 30%.
+- **Icon badge**: 46px square, radius 14px, accent fill, `0 4px 0 <dark>`, white stroke SVG icon (24 viewBox, stroke 2.4, round caps).
+- **Number**: JetBrains Mono 700 in the accent ("01"), or a black circle 36px with a white number (callouts).
+- **Result pill**: white 14px bold on the accent, radius 10px, `white-space: nowrap`.
+- **Tag chip**: outline chip, 1.5px border and text in the accent, background accent at 8%, radius 999px, Inter 500 15px. Neutral chip: black border, black text.
+- **Annotation pill**: white bold text on the accent with a darker 4px bottom shadow, placed on a chart point.
+- **Connector**: dotted line 3px `#CFC3B0` with 8px dots at the ends; leader lines for callouts are 2px solid `#111111` ending in a 6px dot on the object.
+- **Arrow**: a small `→` in `#9A9DA6` between cards, or a 2px line with a chevron.
+- **Isometric plate**: a square div (for example 230px) with `transform: rotateX(60deg) rotateZ(45deg)`, white or a pale tint of its accent, `border: 2px solid #111111`, `box-shadow: 10px 10px 0 <accent>` for the thick edge. A square of side s shows as a diamond s×1.41 wide and s×0.71 tall. Stack plates with 100–120px between centers, top plate drawn last. Put simple shapes on a plate (small cards, dots, a lock, a clock) inside the same rotated div so they lie flat on it. Dotted vertical guides join the side corners of the stack.
+- **Chart parts**: gridlines 2px `#E6DCCB`; axis labels Inter 600 `#6B7080`; values Inter Tight 800 `#111111`; bars and columns radius 12px; the line in an inline SVG (stroke 6px, round joins), with every label and pill as separate HTML elements.
+- **Source line**: Inter 500, 14px, `#6B7080`, bottom center or bottom right. Every chart has one.
+- **Footer**: left, a 30px black rounded square and the brand name (Inter Tight 800, 22px); right, the handle in a white pill with a 3px black border. Sheet look: a title block on the right with 3 boxed cells ("sheet 1 of 1", "scale 1:1", handle) in Inter 700 13px uppercase.
+
+### Colors
+
+| Role | Accent | Dark (shadows, edges) |
 |---|---|---|
 | blue | `#1663E0` | `#0B3F99` |
 | pink | `#D6246E` | `#9C1450` |
 | teal | `#00806C` | `#00574A` |
 | purple | `#6A3DF0` | `#4420B0` |
-| neutral (the weak or "before" item) | `#BCC0CA` | `#8D919C` |
+| orange | `#B4530A` | `#7A3606` |
+| neutral (weak, "before", grey phase) | `#BCC0CA` | `#8D919C` |
 
-Cards go blue, pink, teal, purple in that order. The title pill takes blue unless the topic needs another. Ink is `#111111`.
+White text passes 4.5:1 on every accent except neutral: put ink `#111111` text and icons on neutral fills. Ink is `#111111`. Use colors in order blue, pink, teal, purple, orange; when the data has categories (phases, kinds of work, tiers) give each a color and keep it the same across the board. For a mixed period use blue at 60% (`#5C93EC`) with dark text on its label.
 
-**Card**
-- White, `border: 4px solid <accent>`, radius 22px, `box-shadow: 0 8px 0 <accent>` (a solid sticker shadow, never blurred).
-- Top row: mono number on the left, icon badge on the right.
-- Icon badge: 46px square, radius 14px, accent fill, `0 4px 0 <dark>` shadow, a white stroke SVG icon inside (24-unit viewBox, stroke 2.4, round caps). Never emoji. Never another brand's mascot.
-- Bottom: a "done:" or result pill, white 14px bold on the accent, radius 10px, `white-space: nowrap`, under about 22 characters.
+## 7. Data rules
 
-**Flow layout extras**
-- Connectors: dotted lines 3px, `#CFC3B0`, small dots at the ends. Build each node and line as separate elements, not one SVG.
-- Rule chips: small solid pills (pink, blue, teal) with the system's 2 or 3 rules, under the hub.
+- Bars and columns start at zero. A line chart may start near the data, but the axis is labeled.
+- Show gaps honestly: a missing day is a break in the line, not an interpolation, and the source line says so.
+- Round only the way the source does. Use "k" for thousands on charts.
+- Every number on the board has a source in the source line or the subtitle. A caveat that changes how to read it goes in the subtitle ("week of oct 19 has both sides of the change").
+- Highlight one thing: the turn point, the top bar, the biggest drop. Everything else stays calmer (grey, smaller, lighter).
 
-**Charts**
-- Bars: radius 12px, one accent per bar in order, the weakest bar neutral. Value in Inter Tight 800 right after the bar.
-- Line: 6px blue line, white circle markers with a blue ring, the newest point pink. Annotation pills in the accent with white text. The "before" period drawn grey with a dark-text label.
-- A source line at the bottom center: Inter 500, 14px, `#8D919C`. Always say where the numbers came from.
+## 8. Writing the copy
 
-**Footer**
-- Left: a 30px black rounded square plus the brand name, Inter Tight 800, 22px.
-- Right: the handle in a white pill, `border: 3px solid #111111`, radius 999px, Inter Tight 800, 20px.
+- Lowercase in the sticker look, except names, handles and units. Title Case only for the display title in the sheet look.
+- Title 2–4 words plus the pill hook ("4 channels", "since october", "per 1,000 views").
+- Lead with "how to run it", not "why you need it": verbs, steps, things to copy.
+- One idea per card or callout. Card or callout title 1–3 words. Body 1–2 short lines.
+- Word budget for body copy: about 60 words on a 1200×750 board, about 140 on a 4:5 composite.
 
-## Writing the copy
+## 9. Method
 
-- Title: 2 to 4 words plus the pill. The pill holds the number or the hook ("4 channels", "since october", "per 1,000 views").
-- Lead with "how to run it", not "why you need it": verbs, steps and things to copy.
-- One idea per card. Card title 1 to 3 words. Body 2 to 3 short lines.
-- Real numbers only, with their source in the footer line.
-
-## Method
-
-1. Read the inputs. Pick the layout and size from the tables.
-2. Make a Claude Design canvas from the Design type (or add an artboard to the canvas Kien names). One infographic per artboard.
-3. Start from the card grid template at the end of this file: keep its board, title, card and footer markup, then change the copy, the number of cards (`grid-template-columns: repeat(N, minmax(0, 1fr))`), the icons and the colors. For a flow or chart, keep the board, title and footer and swap the middle block, using the rules above.
-4. Fit check before you hand it over: every card's title, body and pill fit inside the card; the title row fits one line; nothing overlaps the footer. Shorten copy before you shrink type.
-5. Give Kien the link and one line on the layout you chose. To post it, he exports the artboard as PNG from the canvas (2x scale).
+1. Read the content. Write the shape line (section 2).
+2. Pick the layout and size (section 3), or design a custom one (section 4). Tell Kien the pick and the alternatives in a few lines when it is not obvious.
+3. Make a Claude Design canvas from the Design type, or add an artboard to the canvas Kien names. One infographic per artboard. A carousel is one artboard per slide on one canvas.
+4. Build from the blocks in section 6. Copy is literal markup so Kien can retype it on the canvas.
+5. Fit check: every text fits its card or zone, the title row fits, callouts do not collide with the visual, nothing overlaps the footer. Shorten copy before shrinking type.
+6. Hand over: the link, the layout and why it fits the data in one line, and any custom layout worth adding to the catalog. Kien exports the artboard as PNG at 2x from the canvas.
 
 ## Never
 
-- Copy another creator's branding, mascots, handle or exact text.
+- Copy another creator's branding, mascots, handle, product names or exact text. Learn their layouts only.
 - Invent stats, followers, revenue or results.
-- Use gradients, blurred shadows, emoji or left-border cards.
-- Put more than 6 cards or more than about 60 words of body copy on one image.
-
-## Card grid template
-
-A working 1200×750 Claude Design artboard (`Main.dc.html`). Copy it whole, then change the copy, card count, icons and colors.
-
-```html
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<title>Launch on $0: 4 free channels</title>
-<script src="./support.js"></script>
-</head>
-<body>
-<x-dc>
-<helmet>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800;900&family=Inter:wght@500;600;700&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
-<style>
-body{margin:0}
-a{color:#1663E0}a:hover{color:#0E4BB0}
-</style>
-</helmet>
-<div style="width: 1200px; height: 750px; box-sizing: border-box; padding: 52px 64px 36px; display: flex; flex-direction: column; background-color: #FFF7EC; background-image: radial-gradient(#E9DCC8 1.6px, transparent 1.6px); background-size: 24px 24px; border-radius: 28px; font-family: Inter, system-ui, sans-serif; color: #111111; overflow: hidden">
-
-<div style="display: flex; align-items: center; gap: 18px">
-<h1 style="margin: 0; font-family: 'Inter Tight', Inter, sans-serif; font-weight: 900; font-size: 64px; line-height: 1; letter-spacing: -0.045em; color: #111111">launch on $0</h1>
-<span style="display: inline-block; background: #1663E0; color: #FFFFFF; font-family: 'Inter Tight', Inter, sans-serif; font-weight: 900; font-size: 52px; line-height: 1; letter-spacing: -0.04em; padding: 6px 22px 12px; border-radius: 16px; transform: rotate(-2deg); box-shadow: 0 7px 0 #0B3F99">4 channels</span>
-</div>
-<p style="margin: 18px 0 0; font-weight: 600; font-size: 25px; line-height: 1.3; color: #565963">no ads. four ways to get users you can repeat every week.</p>
-
-<div style="flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-top: 36px; margin-bottom: 30px">
-
-<div style="background: #FFFFFF; border: 4px solid #1663E0; border-radius: 22px; box-shadow: 0 8px 0 #1663E0; padding: 22px 22px 22px; display: flex; flex-direction: column; gap: 12px">
-<div style="display: flex; justify-content: space-between; align-items: center">
-<span style="font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 22px; color: #1663E0">01</span>
-<span style="width: 46px; height: 46px; border-radius: 14px; background: #1663E0; box-shadow: 0 4px 0 #0B3F99; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z"></path><path d="M16 9a4 4 0 0 1 0 6"></path><path d="M19 6.5a8 8 0 0 1 0 11"></path></svg></span>
-</div>
-<h2 style="margin: 0; font-family: 'Inter Tight', Inter, sans-serif; font-weight: 800; font-size: 29px; line-height: 1.08; letter-spacing: -0.03em">build in public</h2>
-<p style="margin: 0; font-weight: 500; font-size: 18px; line-height: 1.55; color: #4A4D55">post what you shipped today. show real numbers. reply to everyone.</p>
-<span style="margin-top: auto; align-self: flex-start; background: #1663E0; color: #FFFFFF; font-weight: 700; font-size: 14px; padding: 7px 12px; white-space: nowrap; border-radius: 10px; box-shadow: 0 4px 0 #0B3F99">done: 1 post a day</span>
-</div>
-
-<div style="background: #FFFFFF; border: 4px solid #D6246E; border-radius: 22px; box-shadow: 0 8px 0 #D6246E; padding: 22px 22px 22px; display: flex; flex-direction: column; gap: 12px">
-<div style="display: flex; justify-content: space-between; align-items: center">
-<span style="font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 22px; color: #D6246E">02</span>
-<span style="width: 46px; height: 46px; border-radius: 14px; background: #D6246E; box-shadow: 0 4px 0 #9C1450; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13"></path><path d="M13 4l4 4-4 4"></path><path d="M20 16H7"></path><path d="M11 12l-4 4 4 4"></path></svg></span>
-</div>
-<h2 style="margin: 0; font-family: 'Inter Tight', Inter, sans-serif; font-weight: 800; font-size: 29px; line-height: 1.08; letter-spacing: -0.03em">alternative pages</h2>
-<p style="margin: 0; font-weight: 500; font-size: 18px; line-height: 1.55; color: #4A4D55">one "[rival] alternative" page per competitor. catch people ready to switch.</p>
-<span style="margin-top: auto; align-self: flex-start; background: #D6246E; color: #FFFFFF; font-weight: 700; font-size: 14px; padding: 7px 12px; white-space: nowrap; border-radius: 10px; box-shadow: 0 4px 0 #9C1450">done: 5 pages live</span>
-</div>
-
-<div style="background: #FFFFFF; border: 4px solid #00806C; border-radius: 22px; box-shadow: 0 8px 0 #00806C; padding: 22px 22px 22px; display: flex; flex-direction: column; gap: 12px">
-<div style="display: flex; justify-content: space-between; align-items: center">
-<span style="font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 22px; color: #00806C">03</span>
-<span style="width: 46px; height: 46px; border-radius: 14px; background: #00806C; box-shadow: 0 4px 0 #00574A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1.5"></rect><rect x="14" y="4" width="6" height="6" rx="1.5"></rect><rect x="4" y="14" width="6" height="6" rx="1.5"></rect><rect x="14" y="14" width="6" height="6" rx="1.5"></rect></svg></span>
-</div>
-<h2 style="margin: 0; font-family: 'Inter Tight', Inter, sans-serif; font-weight: 800; font-size: 29px; line-height: 1.08; letter-spacing: -0.03em">directories</h2>
-<p style="margin: 0; font-weight: 500; font-size: 18px; line-height: 1.55; color: #4A4D55">list the product on startup and tool directories. each one is a backlink too.</p>
-<span style="margin-top: auto; align-self: flex-start; background: #00806C; color: #FFFFFF; font-weight: 700; font-size: 14px; padding: 7px 12px; white-space: nowrap; border-radius: 10px; box-shadow: 0 4px 0 #00574A">done: 20 listings</span>
-</div>
-
-<div style="background: #FFFFFF; border: 4px solid #6A3DF0; border-radius: 22px; box-shadow: 0 8px 0 #6A3DF0; padding: 22px 22px 22px; display: flex; flex-direction: column; gap: 12px">
-<div style="display: flex; justify-content: space-between; align-items: center">
-<span style="font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 22px; color: #6A3DF0">04</span>
-<span style="width: 46px; height: 46px; border-radius: 14px; background: #6A3DF0; box-shadow: 0 4px 0 #4420B0; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.5A8 8 0 1 1 21 12z"></path><path d="M9 11h.01"></path><path d="M13 11h.01"></path><path d="M17 11h.01"></path></svg></span>
-</div>
-<h2 style="margin: 0; font-family: 'Inter Tight', Inter, sans-serif; font-weight: 800; font-size: 29px; line-height: 1.08; letter-spacing: -0.03em">communities</h2>
-<p style="margin: 0; font-weight: 500; font-size: 18px; line-height: 1.55; color: #4A4D55">answer questions where your buyers already ask. help first, link last.</p>
-<span style="margin-top: auto; align-self: flex-start; background: #6A3DF0; color: #FFFFFF; font-weight: 700; font-size: 14px; padding: 7px 12px; white-space: nowrap; border-radius: 10px; box-shadow: 0 4px 0 #4420B0">done: 3 replies a day</span>
-</div>
-
-</div>
-
-<div style="display: flex; justify-content: space-between; align-items: center">
-<div style="display: flex; align-items: center; gap: 10px">
-<span style="width: 30px; height: 30px; border-radius: 9px; background: #111111; display: inline-block"></span>
-<span style="font-family: 'Inter Tight', Inter, sans-serif; font-weight: 800; font-size: 22px; letter-spacing: -0.02em">indie notes</span>
-</div>
-<span style="border: 3px solid #111111; background: #FFFFFF; border-radius: 999px; padding: 6px 18px; font-family: 'Inter Tight', Inter, sans-serif; font-weight: 800; font-size: 20px">@kien_hoang18</span>
-</div>
-
-</div>
-</x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":750}}'>
-class Component extends DCLogic {
-renderVals() {
-return {};
-}
-}
-</script>
-</body>
-</html>
-```
+- Use blurred shadows, gradient washes, emoji or left-border cards.
+- Put more than 8 layers, 8 callouts, 9 columns or 6 cards in one visual.
+- Use a layout only because it was used last time.
