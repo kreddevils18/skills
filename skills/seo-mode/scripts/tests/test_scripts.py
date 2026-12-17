@@ -287,3 +287,15 @@ class Prose(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DataDir(unittest.TestCase):
+    def test_ledger_and_outcomes_default_to_the_data_folder(self):
+        data = os.path.join(tempfile.mkdtemp(), "example.com")
+        env = {k: v for k, v in os.environ.items() if k not in ("SEO_LEDGER", "SEO_OUTCOMES")}
+        env.update({"SEO_DATA": data, "SEO_BUDGET_USD": "1.00"})
+        here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        subprocess.run([sys.executable, os.path.join(here, "ledger.py"), "spend", "--tool", "t", "--usd", "0.01"], env=env, check=True, capture_output=True)
+        subprocess.run([sys.executable, os.path.join(here, "outcomes.py"), "predict", "--keyword", "k", "--url", "https://example.com/k", "--shipped", "2026-12-17", "--verdict", "PASS"], env=env, check=True, capture_output=True)
+        self.assertTrue(os.path.exists(os.path.join(data, "spend.tsv")))
+        self.assertTrue(os.path.exists(os.path.join(data, "outcomes.tsv")))

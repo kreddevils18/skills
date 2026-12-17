@@ -12,7 +12,7 @@ MIN_OBSERVED = 10
 
 
 def path(args) -> str:
-    return args.file or os.environ.get("SEO_OUTCOMES") or "seo/outcomes.tsv"
+    return args.file or os.environ.get("SEO_OUTCOMES") or os.path.join(os.environ.get("SEO_DATA") or os.path.expanduser("~/.seo-mode/local"), "outcomes.tsv")
 
 
 def read(file: str) -> list[dict]:
@@ -88,7 +88,7 @@ def profile_order(profile: str) -> tuple[int, str]:
 
 def main() -> int:
     p = argparse.ArgumentParser(description="Prediction and outcome log for shipped SEO pages. Calibrates the keyword gate against what really ranked.")
-    p.add_argument("--file", help="outcomes path (default $SEO_OUTCOMES or ./seo/outcomes.tsv, kept in the site repo)")
+    p.add_argument("--file", help="outcomes path (default $SEO_OUTCOMES, else $SEO_DATA/outcomes.tsv)")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     pr = sub.add_parser("predict", help="record a page shipped for a keyword, with the gate inputs it passed on")

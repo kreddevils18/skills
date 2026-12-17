@@ -16,7 +16,7 @@ cp -R skills/skills/seo-mode ~/.claude/skills/
 cp skills/agents/seo-agent.md ~/.claude/agents/
 ```
 
-Then run `/seo-mode setup` once. It writes `~/.claude/rules/seo-mode-models.md` (model per role and per-run research spend), checks connectors, and offers to create `seo/context.md` as the site memory.
+Then run `/seo-mode setup` once. It writes `~/.claude/rules/seo-mode-models.md` (model per role and per-run research spend), checks connectors, and offers to create `~/.seo-mode/<domain>/context.md` as the site memory. seo-mode keeps every working file in `~/.seo-mode/<domain>/`, never in the site repo.
 
 ## Use
 

@@ -15,7 +15,7 @@ Used by `playbooks/entity.md`. Signup URLs and rules drift: open the URL and fol
 - Login: the founder's account or email. Never shown on a profile or written to the repo.
 - Public contact: the brand role address (`hello@` or `support@`). No personal phone or home address.
 - Shared platforms: sign in as the founder and create the brand page under that account.
-- Per brand platforms: use a plus alias of the founder's email (`name+<handle>@...`), else the role address. Record which in `seo/sameas-profiles.json`, never the address.
+- Per brand platforms: use a plus alias of the founder's email (`name+<handle>@...`), else the role address. Record which in `$SEO_DATA/sameas-profiles.json`, never the address.
 
 
 ## Platforms
@@ -39,7 +39,7 @@ App Store and Google Play pages come from the app's store release (app node). Al
 
 ## Brand facts
 
-Keep them in the `brand` block of `seo/sameas-profiles.json`, taken from the site's JSON-LD and metadata. Ask the user only for what the site does not show.
+Keep them in the `brand` block of `$SEO_DATA/sameas-profiles.json`, taken from the site's JSON-LD and metadata. Ask the user only for what the site does not show.
 
 - Handle: one everywhere, checked on every platform before the first signup. If taken, use one fallback everywhere.
 - Display name: exactly the JSON-LD `name`.
@@ -75,7 +75,7 @@ Confirm sizes on each platform's help page. Add a `cover_<platform>_<WxH>` URL p
 
 Build covers from the site's visuals and commit them under its public brand folder.
 
-## `seo/sameas-profiles.json`
+## `$SEO_DATA/sameas-profiles.json`
 
 Add it to `.gitignore`. Read it before every run, update it after every step. The official list lives in the site memory, each live URL in the proof store.
 

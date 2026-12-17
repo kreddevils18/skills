@@ -1,6 +1,6 @@
 # The proof store
 
-Pages cite facts by id. One file per fact in `seo/proof/` keeps every page honest when a fact changes.
+One file per fact in `$SEO_DATA/proof/` keeps every page honest when a fact changes.
 
 ## File shape
 
@@ -21,7 +21,7 @@ The body notes how it was measured or where it was read.
 
 ## Rules
 
-- A page cites by id and does not retype a number the store holds.
+- Each fact lists the URLs that print it. A page prints the value; the store keeps its source.
 - Screenshots live beside the fact, with the date in the filename.
 - A missing fact is a gap, never filled in.
 

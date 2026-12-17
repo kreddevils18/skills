@@ -6,7 +6,7 @@ Before the first data call, check which connectors exist: OpenSEO tools are `ope
 
 | Capability | First | Fallback | Price seen | Without a connector |
 |---|---|---|---|---|
-| Project memory, goals, competitors, key pages, research log | `openseo_get_project_context`, `openseo_update_project_context` | none | free | `seo/context.md` in the site repo |
+| Project memory, goals, competitors, key pages, research log | `openseo_get_project_context`, `openseo_update_project_context` | none | free | `$SEO_DATA/context.md` in the site repo |
 | First-party clicks, impressions, positions | `openseo_get_search_console_performance` | `openseo_get_google_analytics_*` for landing pages and conversions | free | ask for a Search Console export (Performance, 16 months, by page and query) |
 | Index status of URLs | `openseo_inspect_urls` | `site:` search through Monid free search, labelled weak | free | the user checks URL Inspection; record the screenshot |
 | Keyword ideas from seeds | `openseo_research_keywords` | treg `google.keywords.volume` on a fixed list | per request | Search Console queries, autocomplete and People Also Ask; volume UNKNOWN |
@@ -24,6 +24,6 @@ Before the first data call, check which connectors exist: OpenSEO tools are `ope
 | Read a page's text | your own fetch or browser | Monid page fetch, then treg page endpoints | per URL | your own fetch or browser |
 | Reddit, social, platform data | treg platform endpoints | Monid discover | per call | web search with `site:reddit.com` |
 | Submit live URLs for crawling | `openseo_submit_indexnow_urls` | none | free, live URLs only | the user requests indexing in URL Inspection |
-| Shareable report | `openseo_save_report` | markdown in `seo/reports/` | free | markdown in `seo/reports/` |
+| Shareable report | `openseo_save_report` | markdown in `$SEO_DATA/reports/` | free | markdown in `$SEO_DATA/reports/` |
 
 Recurring billing (rank trackers, AI visibility schedules, saved keyword tracking) always waits for the user.

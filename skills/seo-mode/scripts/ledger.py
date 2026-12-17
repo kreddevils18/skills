@@ -9,7 +9,7 @@ FIELDS = ["at", "kind", "tool", "usd", "ref", "note"]
 
 
 def path(args) -> str:
-    return args.file or os.environ.get("SEO_LEDGER") or "seo-spend.tsv"
+    return args.file or os.environ.get("SEO_LEDGER") or os.path.join(os.environ.get("SEO_DATA") or os.path.expanduser("~/.seo-mode/local"), "spend.tsv")
 
 
 def default_budget() -> float:
@@ -53,7 +53,7 @@ def append(file: str, kind: str, tool: str, usd: float, ref: str, note: str) -> 
 
 def main() -> int:
     p = argparse.ArgumentParser(description="Spend ledger for paid SEO data calls. One TSV per run.")
-    p.add_argument("--file", help="ledger path (default $SEO_LEDGER or ./seo-spend.tsv)")
+    p.add_argument("--file", help="ledger path (default $SEO_LEDGER, else $SEO_DATA/spend.tsv)")
     p.add_argument("--budget", type=float, help="run budget in USD (default $SEO_BUDGET_USD, else the # spend line of ~/.claude/rules/seo-mode-models.md, else 1.00)")
     sub = p.add_subparsers(dest="cmd", required=True)
 

@@ -4,14 +4,14 @@ What every SEO task needs to know about the site. Read it before any paid call.
 
 ## Where it lives
 
-- Without OpenSEO connected: `seo/context.md` in the site repo.
+- Without OpenSEO connected: `$SEO_DATA/context.md`, outside the site repo (SKILL.md, `SEO_DATA`).
 - With OpenSEO connected: the project context holds the same fields.
 - Never both.
 
 ## Other site files
 
-- `seo/backlog.tsv`: opportunities, one row per idea with status (proposed, accepted, building, shipped, rejected). Written by `scripts/opportunities.py`.
-- `seo/competitors/<host>.txt`: one sitemap snapshot per competitor. Written by `scripts/sitemap_diff.py`.
+- `$SEO_DATA/backlog.tsv`: opportunities, one row per idea with status (proposed, accepted, building, shipped, rejected). Written by `scripts/opportunities.py`.
+- `$SEO_DATA/competitors/<host>.txt`: one sitemap snapshot per competitor. Written by `scripts/sitemap_diff.py`.
 
 ## Rules
 

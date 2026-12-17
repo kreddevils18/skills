@@ -47,7 +47,7 @@
 
    For each missing one, say in one line what it adds (`references/tools.md`) and that seo-mode works without it. Propose installing it once. Install nothing and create no account without a clear yes; sign-in and payment are the user's.
 
-8. **Check site memory.** With OpenSEO present, call `openseo_list_projects` for the site. With no OpenSEO project and no `seo/context.md`, offer once to create `seo/context.md` from `references/context.md`. On yes, copy it into the site repo, fill in what the site and repo show, and mark the rest unknown.
+8. **Check site memory.** With OpenSEO present, call `openseo_list_projects` for the site. With no OpenSEO project and no `$SEO_DATA/context.md`, offer once to create `$SEO_DATA/context.md` from `references/context.md`. On yes, copy it there, fill in what the site and repo show, and mark the rest unknown.
 
 9. **Confirm.** The rule applies to new sessions; re-running this playbook updates it.
 

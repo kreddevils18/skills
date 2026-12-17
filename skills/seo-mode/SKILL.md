@@ -14,7 +14,8 @@ Name each principle that shaped a decision and the choice it changed, only if yo
 
 - First message: restate goal, site, market (country and language) and smallest change, then proceed. Open each brief and the final report with the goal.
 - Any agent kickoff starts with `Read <seo-mode>/worker.md before anything else.`, then the goal, task, ledger path and dollars it may spend.
-- Site memory (OpenSEO project context, else `seo/context.md`): read before any paid call; write findings only there.
+- Site memory (OpenSEO project context, else `$SEO_DATA/context.md`): read before any paid call; write findings only there.
+- `SEO_DATA` is `~/.seo-mode/<domain>/`. Export it at the start of a run. Every working file (backlog, outcomes, spend ledger, competitor snapshots, reports, proof, profile lists) lives there, never in the site repo: the repo holds only what the site serves. With OpenSEO, also log each run's verdicts in the research log.
 - Paid call: `python3 <seo-mode>/scripts/ledger.py quote` first, `spend` after. Exit 3 stops it until the user raises the budget.
 - New page, template or tool page: needs a PASS row from `<seo-mode>/scripts/gate.py`. On ship, run `<seo-mode>/scripts/outcomes.py predict`.
 - A number: source, date, market, and a label, measured (Search Console, analytics, live SERP, crawl) or estimated (volume, KD, provider traffic).
@@ -87,7 +88,7 @@ Copy the matching `playbooks/<name>.md` steps into the todo list first. If none 
 
 | Playbook | For |
 |---|---|
-| opportunities | "What should we build next?", kept in `seo/backlog.tsv`. `/seo-mode` with no task runs it. |
+| opportunities | "What should we build next?", kept in `$SEO_DATA/backlog.tsv`. `/seo-mode` with no task runs it. |
 | investigation | A read-only question about a ranking, a competitor or a SERP. |
 | keyword-research | Winnable keywords before any page or tool is decided. |
 | new-page | A page for a gated keyword, through to the live URL. |
