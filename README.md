@@ -9,8 +9,6 @@ Some of them are also listed, with install commands and the full instructions, a
 | Skill | Type | What it does |
 | --- | --- | --- |
 | [smart-app-banner](skills/smart-app-banner) | ASO | Adds, fixes or checks Apple's Smart App Banner (`apple-itunes-app` meta tag) so a website promotes its iOS app in Safari. |
-| [google-preferred-source](skills/google-preferred-source) | Marketing | Adds a Google "Preferred source" button as a no-JavaScript deeplink in the site's own component, so readers can pick the site in Top Stories, AI Mode and AI Overviews. |
-| [organization-sameas](skills/organization-sameas) | Marketing | Decides which official profiles belong in a site's schema.org `sameAs`, ships the change and proves it is live. |
 | [seo-mode](skills/seo-mode) | SEO | Runs SEO work by playbook: gates keywords before any page, prices every paid data call, and proves changes on the live URL. Self-contained, connectors optional. |
 
 ## Install
@@ -63,8 +61,6 @@ Results live in [`audits/`](audits), one JSON file per skill. Each records the S
 | Skill | Result | Audited |
 | --- | --- | --- |
 | smart-app-banner | Pass, 7 of 7 checks | 2026-10-14 |
-| google-preferred-source | Pass, 7 of 7 checks | 2026-11-17 |
-| organization-sameas | Pass, 7 of 7 checks | 2026-12-04 |
 
 ## Layout
 
