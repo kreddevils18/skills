@@ -129,6 +129,31 @@ class Prose(unittest.TestCase):
         for rule in ("[opener]", "[puffery]", "[vi-closer]", "[vi-contrast]"):
             self.assertIn(rule, out.stdout)
 
+    def test_each_added_rule_fires_on_its_tell(self):
+        cases = {
+            "ai-vocab": "Additionally, the app showcases your doodles.",
+            "copula-dodge": "The calendar serves as a family diary.",
+            "ing-tail": "Sales rose 12%, highlighting the demand.",
+            "rather-than": "Log the purchase rather than buy it.",
+            "connection-vague": "Retention is closely linked to streaks.",
+            "bold-label-bullet": "- **Price:** $4 a month",
+            "missing-info-disclaimer": "Detailed information is not available for this plan.",
+            "challenges-ending": "Despite its challenges, the future looks bright.",
+            "curly-quote": "The \u201cpreferred\u201d label shows in Top Stories.",
+            "emoji": "Ship it \U0001F680",
+            "placeholder": "Add a quote from [insert customer name].",
+            "ai-vocab-vi": "Ứng dụng giúp nâng tầm trải nghiệm vẽ.",
+        }
+        for rule, text in cases.items():
+            with self.subTest(rule=rule):
+                out = self.lint(text + "\n")
+                self.assertEqual(out.returncode, 1, out.stdout)
+                self.assertIn(f"[{rule}]", out.stdout)
+
+    def test_literal_uses_are_not_flagged(self):
+        text = "A byline linked to an author page.\nShoot screenshots in landscape orientation.\n- Price: $4 a month\n"
+        self.assertEqual(self.lint(text).returncode, 0, self.lint(text).stdout)
+
     def test_code_blocks_are_ignored(self):
         self.assertEqual(self.lint("```\nleverage --flag\n```\n").returncode, 0)
 

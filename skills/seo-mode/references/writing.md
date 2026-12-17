@@ -14,6 +14,19 @@ People land from a query with one question. Answer it, prove it, and stop. The s
 
 ## Check
 
-Run `python3 <seo-mode>/scripts/lint_prose.py draft.md`. Rewrite every hit, or keep it only when the use is literal (a quote, a product name) and say why. Then reread for what the lint cannot see: claims without a source, repeated renaming of one thing, lists of three for rhythm, and a voice that changes between sections.
+Run `python3 <seo-mode>/scripts/lint_prose.py draft.md`. Rewrite every hit, or keep it only when the use is literal (a quote, a product name, a real hyperlink) and say why.
+
+Then reread the draft once for what the lint cannot see:
+
+| Look for | Fix |
+|---|---|
+| A claim with no fact, number or named source | Add the source or cut the claim |
+| One thing renamed every sentence (app, tool, platform, solution) | Pick one name and keep it |
+| Lists of three added for rhythm | Keep the items that carry a fact |
+| Every paragraph the same length and shape | Vary by what each one has to say |
+| Bold scattered through sentences | Bold only a term the reader must find again |
+| Headings in title case, or a heading per paragraph | Sentence case, fewer headings |
+| A tone that changes between sections | Read it aloud as one person would say it |
+| A closing line that restates the page | Stop after the last fact |
 
 The rules follow public guidance: Google's people-first content questions (`references/eeat.md`, G1) and the tells catalogued on Wikipedia's "Signs of AI writing" page.
