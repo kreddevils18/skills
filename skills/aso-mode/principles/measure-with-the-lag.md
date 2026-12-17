@@ -14,3 +14,12 @@ Store search moves after the change is live, not when it is written. A rank or d
 - Log the prediction before the change and the observation after with `scripts/outcomes.py`. `calibrate` shows whether the gate's verdicts held up.
 
 The sign you skipped this: "ranks went up" with one date and no window.
+
+## Evidence
+
+Seen 2026-12-17.
+
+- Source: App Store Connect analytics can be filtered to the App Store search source, which is organic search when no Apple Ads run (Apple, App Store Connect Group Lab, WWDC26, https://developer.apple.com/videos/play/wwdc2026/8010/).
+- Source: user behavior (downloads, ratings, reviews) is an App Store ranking input next to text relevance (https://developer.apple.com/app-store/search/).
+- Not proven: how long ranks take to settle after a release. Apple publishes no index delay. Tested by: dated rank checks in `playbooks/report.md`.
+- Not proven: the 28-day windows and the 10-keyword "directional" bar are conventions, not store rules. Tested by: `scripts/outcomes.py` calibrate reports how many observations each verdict has before any threshold moves.

@@ -31,34 +31,46 @@ STOP = {
     "about", "over", "which", "who", "what", "when", "where", "how",
 }
 
-WASTED_KEYWORDS = {"app", "apps", "iphone", "ipad", "free"}
+GENERIC_KEYWORDS = {"app", "apps", "game", "games"}
+HABIT_KEYWORDS = {"iphone", "ipad", "free"}
 
 EMOJI_RANGES = ((0x1F300, 0x1FAFF), (0x2600, 0x27BF), (0x1F000, 0x1F2FF))
 
-APP_STORE_PROMO = [
+APP_STORE_PRICE = [
     ("free", re.compile(r"\bfree\b", re.I | re.U)),
     ("sale", re.compile(r"\bsale\b", re.I | re.U)),
     ("discount", re.compile(r"\bdiscount\b", re.I | re.U)),
-    ("best", re.compile(r"\bbest\b", re.I | re.U)),
     ("% off", re.compile(r"%\s*off\b", re.I | re.U)),
     ("$", re.compile(r"\$")),
     ("€", re.compile(r"€")),
     ("£", re.compile(r"£")),
+]
+
+APP_STORE_CLAIM = [
+    ("best", re.compile(r"\bbest\b", re.I | re.U)),
     ("#1", re.compile(r"#\s*1(?!\d)")),
 ]
 
-PLAY_PROMO = [
+PLAY_POLICY = [
     ("#1", re.compile(r"#\s*1(?!\d)")),
-    ("top", re.compile(r"\btop\b", re.I | re.U)),
-    ("best", re.compile(r"\bbest\b", re.I | re.U)),
     ("number one", re.compile(r"\bnumber\s+one\b", re.I | re.U)),
-    ("free", re.compile(r"\bfree\b", re.I | re.U)),
+    ("app of the year", re.compile(r"\bapp\s+of\s+the\s+year\b", re.I | re.U)),
+    ("best of play", re.compile(r"\bbest\s+of\s+play\b", re.I | re.U)),
+    ("popular", re.compile(r"\bpopular\b", re.I | re.U)),
+    ("editor's choice", re.compile(r"\beditor['’]?s\s+choice\b", re.I | re.U)),
     ("new", re.compile(r"\bnew\b", re.I | re.U)),
+    ("% off", re.compile(r"%\s*off\b", re.I | re.U)),
+    ("cash back", re.compile(r"\bcash\s*back\b", re.I | re.U)),
+    ("free for a limited time", re.compile(r"\bfree\s+for\s+(a\s+)?limited\s+time\b", re.I | re.U)),
+]
+
+PLAY_GUIDANCE = [
+    ("best", re.compile(r"\bbest\b", re.I | re.U)),
+    ("top", re.compile(r"\btop\b", re.I | re.U)),
+    ("free", re.compile(r"\bfree\b", re.I | re.U)),
     ("sale", re.compile(r"\bsale\b", re.I | re.U)),
     ("discount", re.compile(r"\bdiscount\b", re.I | re.U)),
-    ("cashback", re.compile(r"\bcashback\b", re.I | re.U)),
     ("million downloads", re.compile(r"\bmillion\s+downloads\b", re.I | re.U)),
-    ("app of the year", re.compile(r"\bapp\s+of\s+the\s+year\b", re.I | re.U)),
 ]
 
 
@@ -161,9 +173,12 @@ def check_app_store(locale, fields, report):
 
     for field in ("name", "subtitle"):
         text = fields.get(field, "")
-        for label, pattern in APP_STORE_PROMO:
+        for label, pattern in APP_STORE_PRICE:
             if pattern.search(text):
                 report.add("warn", locale, field, f'"{label}" is a price or promo term (App Review 2.3.7)')
+        for label, pattern in APP_STORE_CLAIM:
+            if pattern.search(text):
+                report.add("warn", locale, field, f'"{label}" is a ranking claim (App Review 2.3.7 bars unverifiable claims)')
 
     for word in unique(words(subtitle)):
         if word in name_words and word not in STOP:
@@ -210,8 +225,10 @@ def check_app_store(locale, fields, report):
             report.add("warn", locale, "keywords", f'"{word}" is already in the name (one-word-one-slot)')
         elif word in subtitle_words:
             report.add("warn", locale, "keywords", f'"{word}" is already in the subtitle (one-word-one-slot)')
-        if word in WASTED_KEYWORDS:
-            report.add("warn", locale, "keywords", f'"{word}" wastes characters in the keyword field')
+        if word in GENERIC_KEYWORDS:
+            report.add("warn", locale, "keywords", f'"{word}" wastes characters in the keyword field (Apple: avoid generic terms)')
+        elif word in HABIT_KEYWORDS:
+            report.add("warn", locale, "keywords", f'"{word}" wastes characters in the keyword field (common practice, not an Apple rule)')
 
 
 def check_play(locale, fields, brand_tokens, max_repeats, report):
@@ -226,9 +243,12 @@ def check_play(locale, fields, brand_tokens, max_repeats, report):
             if len(word) >= 2 and word.isalpha() and word == word.upper() and word != word.lower():
                 if word.lower() not in brand_tokens:
                     report.add(severity, locale, field, f'"{word}" is in ALL CAPS (Play metadata policy)')
-        for label, pattern in PLAY_PROMO:
+        for label, pattern in PLAY_POLICY:
             if pattern.search(text):
                 report.add(severity, locale, field, f'"{label}" is a ranking or promo term (Play metadata policy)')
+        for label, pattern in PLAY_GUIDANCE:
+            if pattern.search(text):
+                report.add("warn", locale, field, f'"{label}" is a word Google advises against (Play store listing guidance, not policy)')
 
     description = fields.get("full_description", "")
     if description:

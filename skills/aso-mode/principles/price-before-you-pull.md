@@ -9,3 +9,11 @@ Every paid call is a decision with a cost. Quote it with `scripts/ledger.py quot
 - The run budget is $1.00 unless the user set another. Over budget, recurring billing (keyword trackers, Apple Ads campaigns) and anything scheduled wait for the user.
 
 The sign you skipped this: a ledger total nobody can tie back to a decision.
+
+## Evidence
+
+Seen 2026-12-17.
+
+- This is a cost control, not a ranking claim. Source: the operator's run budget of $1.00.
+- Tested by: the ledger cases in `scripts/tests/test_scripts.py` (exit 3 over budget, approve raises it) and `scripts/ledger.py` total at the end of every reply.
+- Not proven: that $1.00 covers a full keyword study. Check: compare the ledger total with the gate rows left UNKNOWN for lack of data, in `playbooks/report.md`.

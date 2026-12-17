@@ -144,15 +144,18 @@ Source: https://support.google.com/googleplay/android-developer/answer/9898842, 
 | Play title 30, short description 80, full description 4000 | length error per field |
 | Keyword field wastes characters: a space next to a comma, an empty term, a duplicate term | warning |
 | Keyword field repeats a word from the name or subtitle | warning (one-word-one-slot) |
-| Keyword field holds `app`, `apps`, `iphone`, `ipad`, `free` | warning |
+| Keyword field holds `app`, `apps`, `game`, `games` (Apple: avoid generic terms) | warning |
+| Keyword field holds `iphone`, `ipad`, `free` (common practice, not an Apple rule) | warning |
 | Keyword field term of two characters or fewer | warning |
 | Keyword field word whose singular or plural is already in the field, name or subtitle | warning |
 | Subtitle repeats a word from the name | warning |
 | A competitor name in any field | error |
-| App Store name or subtitle holds `free`, `sale`, `discount`, `% off`, `$`, `€`, `£`, `#1`, `best` (guideline 2.3.7) | warning |
+| App Store name or subtitle holds `free`, `sale`, `discount`, `% off`, `$`, `€`, `£` (pricing, guideline 2.3.7) | warning |
+| App Store name or subtitle holds `best` or `#1` (not named in 2.3.7; treated as an unverifiable claim) | warning |
 | Play title or short description holds an emoji | error in title, warning in short |
 | Play title or short description holds an ALL CAPS word that is not a brand term | error in title, warning in short |
-| Play title or short description holds `#1`, `top`, `best`, `number one`, `free`, `new`, `sale`, `discount`, `cashback`, `million downloads`, `app of the year` | error in title, warning in short |
+| Play title or short description holds a term the metadata policy names: `#1`, `number one`, `app of the year`, `best of play`, `popular`, `editor's choice`, `new`, `% off`, `cash back`, `free for a limited time` | error in title, warning in short |
+| Play title or short description holds a word only Google's guidance names: `best`, `top`, `free`, `sale`, `discount`, `million downloads` | warning in both |
 | Play full description repeats a non-stopword more than `--max-repeats` times | warning (stuffing) |
 
 `scripts/keyword_field.py` packs candidate terms into the 100 byte field: it drops words already in the name or subtitle, stopwords, duplicates, words of two characters or fewer and plurals of kept or name and subtitle words, and stops at the byte limit.

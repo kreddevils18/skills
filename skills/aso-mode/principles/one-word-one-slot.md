@@ -13,3 +13,12 @@ On Google Play, the indexed text is the title, the short description and the ful
 - On Play, write the full description for people first. Use the main phrase where it reads naturally. `scripts/metadata.py` warns when a word repeats past `--max-repeats`.
 
 The sign you skipped this: the same word in the name, the subtitle and the keyword field, and a keyword field with room for nothing new.
+
+## Evidence
+
+Seen 2026-12-17.
+
+- Source: Apple advises against repeating words from the name, subtitle or category in the keyword field, against plurals of words already included, and against generic terms like "app" (https://developer.apple.com/app-store/search/).
+- Source: the keyword field holds 100 bytes, each keyword longer than two characters, and the app and company names are already searchable (https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information).
+- Source: each keyword combination belongs to one product page, default or custom (https://developer.apple.com/app-store/search/, https://developer.apple.com/app-store/custom-product-pages/).
+- Not proven: Google does not publish which Play fields are indexed, so the Play half of this principle is an assumption (`references/store-rules.md`). Tested by: Play ranks logged per store with `scripts/outcomes.py`.

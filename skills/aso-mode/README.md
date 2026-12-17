@@ -41,7 +41,7 @@ Then run `/aso-mode setup` once. It writes `~/.claude/rules/aso-mode-models.md` 
 | --- | --- |
 | `SKILL.md`, `worker.md` | The router and the rules every delegate reads first |
 | `playbooks/` | 19 playbooks: one per kind of task, plus setup, shipping and self-improvement |
-| `principles/` | Store principles and working principles, one file each |
+| `principles/` | Store principles and working principles, one file each. Each store principle ends with its evidence: official sources, what is not proven, and the check that tests it |
 | `references/` | Connectors and fallbacks, store rules and limits, writing rules, app memory template, Smart App Banner snippets |
 | `scripts/` | Python 3 standard library only, with tests: `gate.py`, `ledger.py`, `outcomes.py`, `metadata.py`, `keyword_field.py`, `screenshots.py`, `lint_prose.py` |
 

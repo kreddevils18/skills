@@ -247,7 +247,7 @@ class AppStoreKeywordField(unittest.TestCase):
         self.assertTrue(hits(issues, "keywords", "warn", '"planner"'))
 
     def test_wasted_words_warn(self):
-        for word in ("app", "apps", "iphone", "ipad", "free"):
+        for word in ("app", "apps", "game", "games", "iphone", "ipad", "free"):
             with self.subTest(word=word):
                 _, issues = check(listing(APP_STORE, keywords=f"budget,{word}"))
                 self.assertTrue(hits(issues, "keywords", "warn", f'"{word}" wastes characters'))
@@ -313,13 +313,21 @@ class AppStorePriceTerms(unittest.TestCase):
         "free": "Free budget",
         "sale": "Sale tracker",
         "discount": "Discount finder",
-        "best": "Best planner",
         "% off": "50% off planner",
         "$": "Planner for $5",
         "€": "Planner for 5€",
         "£": "Planner for £5",
-        "#1": "#1 planner",
     }
+    CLAIMS = {"best": "Best planner", "#1": "#1 planner"}
+
+    def test_ranking_claims_warn_as_claims_not_prices(self):
+        for label, text in self.CLAIMS.items():
+            for field in ("name", "subtitle"):
+                with self.subTest(term=label, field=field):
+                    code, issues = check(listing(APP_STORE, **{field: text}))
+                    self.assertEqual(code, 0)
+                    self.assertTrue(hits(issues, field, "warn", f'"{label}" is a ranking claim'))
+                    self.assertFalse(hits(issues, field, text="price or promo"))
 
     def test_each_term_in_name_warns(self):
         for label, text in self.TERMS.items():
@@ -415,45 +423,49 @@ class PlayTitleAndShort(unittest.TestCase):
         _, issues = check(listing(PLAY, title="Wishlyr A Planner", short_description="I Pause Before I Spend"))
         self.assertEqual(issues, [])
 
-    def test_promo_terms_in_title_are_errors(self):
-        terms = {
-            "#1": "Wishlyr #1 Planner",
-            "top": "Top Planner",
-            "best": "Best Planner",
-            "number one": "Number One Planner",
-            "free": "Free Planner",
-            "new": "New Planner",
-            "sale": "Sale Planner",
-            "discount": "Discount Planner",
-            "cashback": "Cashback Planner",
-            "million downloads": "Million Downloads Planner",
-            "app of the year": "App Of The Year Planner",
-        }
-        for label, text in terms.items():
-            with self.subTest(term=label):
-                code, issues = check(listing(PLAY, title=text))
-                self.assertEqual(code, 1)
-                self.assertTrue(hits(issues, "title", "error", f'"{label}" is a ranking or promo term'))
+    POLICY = {
+        "#1": ("Wishlyr #1 Planner", "The #1 way to pause"),
+        "number one": ("Number One Planner", "Number one way to pause"),
+        "app of the year": ("App Of The Year Planner", "App of the year pick"),
+        "best of play": ("Best Of Play Planner", "Best of Play pick"),
+        "popular": ("Popular Planner", "Popular way to pause"),
+        "editor's choice": ("Editor's Choice Planner", "An editor’s choice pick"),
+        "new": ("New Planner", "New way to pause"),
+        "% off": ("Planner 50% off", "Save 10 % off today"),
+        "cash back": ("Planner Cash Back", "$50 cashback on pausing"),
+        "free for a limited time": ("Free for limited time", "Free for a limited time only"),
+    }
+    GUIDANCE = {
+        "best": ("Best Planner", "Best way to pause"),
+        "top": ("Top Planner", "Top way to pause"),
+        "free": ("Free Planner", "Free way to pause"),
+        "sale": ("Sale Planner", "Sale on pausing"),
+        "discount": ("Discount Planner", "Discount on pausing"),
+        "million downloads": ("Million Downloads Planner", "Over a million downloads"),
+    }
 
-    def test_promo_terms_in_short_description_are_warnings(self):
-        terms = {
-            "#1": "The #1 way to pause",
-            "top": "Top way to pause",
-            "best": "Best way to pause",
-            "number one": "Number one way to pause",
-            "free": "Free way to pause",
-            "new": "New way to pause",
-            "sale": "Sale on pausing",
-            "discount": "Discount on pausing",
-            "cashback": "Cashback on pausing",
-            "million downloads": "Over a million downloads",
-            "app of the year": "App of the year pick",
-        }
-        for label, text in terms.items():
+    def test_policy_terms_in_title_are_errors(self):
+        for label, (title, _) in self.POLICY.items():
             with self.subTest(term=label):
-                code, issues = check(listing(PLAY, short_description=text))
+                code, issues = check(listing(PLAY, title=title))
+                self.assertEqual(code, 1)
+                self.assertTrue(hits(issues, "title", "error", f'"{label}" is a ranking or promo term (Play metadata policy)'))
+
+    def test_policy_terms_in_short_description_are_warnings(self):
+        for label, (_, short) in self.POLICY.items():
+            with self.subTest(term=label):
+                code, issues = check(listing(PLAY, short_description=short))
                 self.assertEqual(code, 0)
                 self.assertTrue(hits(issues, "short_description", "warn", f'"{label}" is a ranking or promo term'))
+
+    def test_guidance_words_only_warn_even_in_title(self):
+        for label, (title, short) in self.GUIDANCE.items():
+            with self.subTest(term=label):
+                code, issues = check(listing(PLAY, title=title, short_description=short))
+                self.assertEqual(code, 0)
+                for field in ("title", "short_description"):
+                    self.assertTrue(hits(issues, field, "warn", f'"{label}" is a word Google advises against'))
+                self.assertFalse(hits(issues, "title", "error"))
 
     def test_words_that_contain_a_promo_term_do_not_warn(self):
         _, issues = check(listing(PLAY, title="Desktop Newsroom", short_description="Freedom from impulse sales pressure"))

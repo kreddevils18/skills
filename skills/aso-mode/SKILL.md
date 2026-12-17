@@ -27,7 +27,7 @@ In your reply, name each principle that shaped a decision and the choice it chan
 
 ## Principles
 
-Read the file in `principles/` in full for any principle you apply.
+Read the file in `principles/` in full for any principle you apply. Each store principle ends with an Evidence section: the official source behind it, what is not proven, and the check that tests it. A "Not proven" line is a hypothesis: say so when you lean on it.
 
 ### Store
 

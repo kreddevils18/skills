@@ -11,3 +11,11 @@ The live search results in the target storefront define the bar: which apps show
 - Search suggestions and related searches in the store are part of the spec. Note them with the date.
 
 The sign you skipped this: a subtitle written from the keyword alone, before anyone opened a store search.
+
+## Evidence
+
+Seen 2026-12-17.
+
+- Source: the apps at the top of a store search already win on text relevance and user behavior, the two inputs Apple names (https://developer.apple.com/app-store/search/).
+- Source: the first one to three screenshots show in search results when there is no app preview (https://developer.apple.com/app-store/product-page/).
+- Not proven: that matching the format of the top 5 raises rank or conversion for this app. Tested by: the weak-app count in `scripts/gate.py`, scored later by `scripts/outcomes.py` calibrate; a first-screen format change goes through `playbooks/conversion-test.md`.

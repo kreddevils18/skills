@@ -10,3 +10,11 @@ A change is done when the live store page in the target storefront shows it, not
 - A custom page or in-app event is done when its link opens in the store and shows the intended content.
 
 The sign you skipped this: "approved" in the report and no store page that anyone opened.
+
+## Evidence
+
+Seen 2026-12-17.
+
+- Source: a custom product page is searchable only once it is approved and visible, so approval alone does not prove the page is live (https://developer.apple.com/help/app-store-connect/create-custom-product-pages/configure-multiple-product-page-versions/).
+- This is the operator's definition of done for this skill, not a ranking claim.
+- Tested by: the live check in `playbooks/ship.md` produces a labelled screenshot per storefront; a change with no screenshot is reported as not done.

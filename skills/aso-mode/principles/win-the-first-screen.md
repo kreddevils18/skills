@@ -12,3 +12,12 @@ Most people decide from what they see before they scroll: the icon, the name, th
 - A change to the first screen is a conversion test candidate (**test-one-variable**).
 
 The sign you skipped this: a plan to raise store search rank for an app whose product page converts no better than the top 5's.
+
+## Evidence
+
+Seen 2026-12-17.
+
+- Source: the first one to three screenshots appear in App Store search results when no app preview is available (https://developer.apple.com/app-store/product-page/).
+- Source: Google asks you to put real app UI in the first three screenshots (https://support.google.com/googleplay/android-developer/answer/9866151).
+- Source: user behavior such as downloads and ratings is an App Store ranking input, so a page that converts better also feeds rank (https://developer.apple.com/app-store/search/).
+- Not proven: that fixing conversion first beats buying more traffic for a given app. Tested by: a product page optimization test or Play store listing experiment on one first-screen element (`playbooks/conversion-test.md`), with the result in the research log.

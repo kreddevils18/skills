@@ -11,3 +11,11 @@ A conversion test answers one question. Change one thing between the control and
 - Record the result in the research log of `aso/context.md`, including the tests that lost.
 
 The sign you skipped this: a "test" that changed the icon, the caption and the screenshot order at once, and a win nobody can explain.
+
+## Evidence
+
+Seen 2026-12-17.
+
+- Source: Google recommends testing changes to one asset at a time (https://support.google.com/googleplay/android-developer/answer/6227309).
+- Source: product page optimization runs up to three treatments, planned to reach a result within 90 days (https://developer.apple.com/app-store/product-page-optimization/).
+- Not proven: nothing beyond the stores' own guidance. Tested by: each test's preregistered metric and the store's confidence reading (`playbooks/conversion-test.md`).
