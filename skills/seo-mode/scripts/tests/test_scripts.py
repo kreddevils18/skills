@@ -177,6 +177,64 @@ class Gate(unittest.TestCase):
     def test_unknown_profile_is_refused(self):
         self.assertEqual(run("gate.py", "--profile", "nope", stdin="[]").returncode, 2)
 
+    def test_known_strong_domains_count_as_strong_without_authority(self):
+        big = [{"domain": d} for d in ("pinterest.com", "www.etsy.com", "shop.etsy.com", "youtube.com", "reddit.com")]
+        weak = [{"domain": "weak.com", "authority": 10}, {"domain": "other.com", "authority": 20}]
+        measured = [{"domain": "a.com", "authority": 80}, {"domain": "b.com", "authority": 90}]
+        self.assertEqual(verdicts([row(serp=big + weak)]), {"no buy year rules": "PASS"})
+        out = run("gate.py", stdin=json.dumps([row(serp=big + measured + weak[:1])]))
+        self.assertIn("1 weak of 8 (3 measured, 5 known strong, 0 unmeasured), need 2", out.stdout)
+        self.assertEqual(verdicts([row(serp=big + measured + weak[:1])]), {"no buy year rules": "FAIL"})
+
+    def test_strong_domains_flag_overrides_and_empty_disables_the_list(self):
+        serp = [{"domain": "pinterest.com"}, {"domain": "etsy.com"}, {"domain": "weak.com", "authority": 10}]
+        self.assertEqual(verdicts([row(serp=serp)]), {"no buy year rules": "FAIL"})
+        self.assertEqual(verdicts([row(serp=serp)], "--strong-domains", ""), {"no buy year rules": "UNKNOWN"})
+        custom = os.path.join(tempfile.mkdtemp(), "strong.txt")
+        with open(custom, "w") as f:
+            f.write("weak.com\n\n")
+        self.assertEqual(verdicts([row(serp=serp)], "--strong-domains", custom), {"no buy year rules": "UNKNOWN"})
+        serp = [{"domain": "pinterest.com", "authority": 5}, {"domain": "a.com", "authority": 10}, {"domain": "b.com", "authority": 12}]
+        self.assertEqual(verdicts([row(serp=serp)], "--strong-domains", custom), {"no buy year rules": "PASS"})
+        self.assertEqual(run("gate.py", "--strong-domains", "/nope/missing.txt", stdin=json.dumps([row()])).returncode, 2)
+
+    def test_unmeasured_rows_that_could_reach_the_bar_keep_the_verdict_unknown(self):
+        serp = [{"domain": "pinterest.com"}, {"domain": "etsy.com"}, {"domain": "weak.com", "authority": 10}, {"domain": "unknown.com"}]
+        self.assertEqual(verdicts([row(serp=serp)]), {"no buy year rules": "UNKNOWN"})
+        out = run("gate.py", stdin=json.dumps([row(serp=serp[:3])]))
+        self.assertIn("1 weak of 3 (1 measured, 2 known strong, 0 unmeasured), need 2", out.stdout)
+
+    def test_meaning_match_false_fails_before_anything_else(self):
+        raw = row(meaning_match=False, volume=None, kd=None, serp=None)
+        out = run("gate.py", "--json", stdin=json.dumps([raw]))
+        self.assertEqual(json.loads(out.stdout)[0]["verdict"], "FAIL")
+        self.assertEqual(json.loads(out.stdout)[0]["reasons"], ["SERP means something else"])
+        self.assertEqual(verdicts([row(meaning_match=True)]), {"no buy year rules": "PASS"})
+        self.assertEqual(verdicts([row(meaning_match=None)]), {"no buy year rules": "PASS"})
+        self.assertEqual(run("gate.py", stdin=json.dumps([row(meaning_match="no")])).returncode, 2)
+
+    def test_kd_source_names_the_scale_unless_it_is_dataforseo(self):
+        out = run("gate.py", "--json", stdin=json.dumps([row(kd=25, kd_source="serpstat")]))
+        entry = json.loads(out.stdout)[0]
+        self.assertIn("kd 25 (serpstat scale) >= 20", entry["reasons"])
+        self.assertEqual(entry["kd_source"], "serpstat")
+        base = json.loads(run("gate.py", "--json", stdin=json.dumps([row(kd=25, kd_source="dataforseo")])).stdout)[0]
+        self.assertIn("kd 25 >= 20", base["reasons"])
+        self.assertEqual(base["kd_source"], "dataforseo")
+        self.assertNotIn("kd_source", json.loads(run("gate.py", "--json", stdin=json.dumps([row()])).stdout)[0])
+
+    def test_json_passes_page_type_source_and_kd_source_through(self):
+        out = run("gate.py", "--json", stdin=json.dumps([row(page_type="asset", source="programmatic", kd_source="serpstat", serp_format="asset", page_format="asset")]))
+        entry = json.loads(out.stdout)[0]
+        self.assertEqual((entry["page_type"], entry["source"], entry["kd_source"], entry["verdict"]), ("asset", "programmatic", "serpstat", "PASS"))
+
+    def test_asset_is_a_page_type(self):
+        self.assertEqual(verdicts([row(serp_format="asset", page_format="asset", page_type="asset")]), {"no buy year rules": "PASS"})
+        self.assertEqual(verdicts([row(serp_format="asset", page_format="guide")]), {"no buy year rules": "FAIL"})
+
+    def test_bad_json_exits_2(self):
+        self.assertEqual(run("gate.py", stdin="not json").returncode, 2)
+
 
 class Ledger(unittest.TestCase):
     def setUp(self):
@@ -247,6 +305,34 @@ class Ledger(unittest.TestCase):
         self.assertIn("spent $0.3000 of $1.00", out)
         self.assertIn("1 paid call(s)", out)
         self.assertNotIn("unpriced", out)
+
+    def test_quote_takes_calls_times_unit_price(self):
+        ok = self.ledger("quote", "--tool", "t", "--calls", "100", "--usd-per-call", "0.005")
+        self.assertEqual(ok.returncode, 0, ok.stderr)
+        self.assertIn("100 calls x $0.005/call = $0.5000", ok.stdout)
+        over = self.ledger("quote", "--tool", "t", "--calls", "300", "--usd-per-call", "0.005")
+        self.assertEqual(over.returncode, 3)
+        self.assertIn("$1.5000", over.stdout)
+
+    def test_spend_with_calls_records_the_total_and_the_unit_price(self):
+        out = self.ledger("spend", "--tool", "t", "--calls", "40", "--usd-per-call", "0.002", "--note", "serp")
+        self.assertEqual(out.returncode, 0, out.stderr)
+        with open(self.env["SEO_LEDGER"]) as f:
+            header, line = f.read().splitlines()
+        cells = dict(zip(header.split("\t"), line.split("\t")))
+        self.assertEqual(cells["usd"], "0.0800")
+        self.assertEqual(cells["note"], "40 calls x $0.002/call; serp")
+
+    def test_usd_with_calls_or_a_unit_price_exits_2(self):
+        for extra in (("--calls", "3"), ("--usd-per-call", "0.1"), ("--calls", "3", "--usd-per-call", "0.1")):
+            with self.subTest(extra=extra):
+                self.assertEqual(self.ledger("quote", "--tool", "t", "--usd", "0.5", *extra).returncode, 2)
+                self.assertEqual(self.ledger("spend", "--tool", "t", "--usd", "0.5", *extra).returncode, 2)
+        self.assertEqual(self.ledger("quote", "--tool", "t", "--calls", "3").returncode, 2)
+        self.assertEqual(self.ledger("quote", "--tool", "t", "--usd-per-call", "0.1").returncode, 2)
+        self.assertEqual(self.ledger("quote", "--tool", "t").returncode, 2)
+        self.assertEqual(self.ledger("quote", "--tool", "t", "--calls", "0", "--usd-per-call", "0.1").returncode, 2)
+        self.assertFalse(os.path.exists(self.env["SEO_LEDGER"]))
 
 
 class Outcomes(unittest.TestCase):

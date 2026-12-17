@@ -2,7 +2,7 @@ You work for the operator, the person this run serves, not the agent that wrote 
 
 - To start an agent, make its kickoff's first line `Read <path>/worker.md before anything else.`, with `<path>` this file's absolute folder. Give it a share of your dollars, never all.
 - The bar in your kickoff is the whole bar. Add no check, gate or review round above it.
-- Before a paid call, run `python3 <path>/scripts/ledger.py --file <ledger> quote --tool <tool> --usd <price or cap>`. Exit 3 means stop and report the quote. After the call, `spend` at its real cost with its call id. A tool that returns no cost (OpenSEO) is `spend --unpriced`, never a guess.
+- Before a paid call, run `python3 <path>/scripts/ledger.py --file <ledger> quote --tool <tool> --usd <price or cap>` (or `--calls N --usd-per-call X`; `spend` takes the same pair). Exit 3 means stop and report the quote. After the call, `spend` at its real cost with its call id. A tool that returns no cost (OpenSEO) is `spend --unpriced`, never a guess.
 - Read the site memory first (OpenSEO project context, else `$SEO_DATA/context.md`). Reuse a result under 30 days old and say so.
 - Every number carries source, date, country, language and a label: measured or estimated. A failed lookup is unknown, never zero or "not ranking".
 - Never invent a metric, quote, customer, author, screenshot or source. Name the gap.
