@@ -28,6 +28,8 @@ Before the first data call, check which connectors exist: OpenSEO tools are `ope
 
 - The first pull of any SERP that `gate.py` or `cluster.py` will read passes `finalUrls: true` (about half the credits; the first call starts it, the same call 2 to 3 minutes later returns it free). Never re-pull a SERP only to get URLs.
 - OpenSEO returns no USD cost: record its calls with `ledger.py spend --tool <tool> --unpriced`, never a guessed value.
-- `serp[].authority` is the 0 to 100 domain authority from the Domain authority row. None returned: omit it and the gate reads UNKNOWN.
+- `serp[].authority` is the 0 to 100 domain authority from the Domain authority row. None returned: omit it and the gate reads UNKNOWN. Domains in `references/strong-domains.txt` count as strong with no call.
+- KD thresholds were set on DataForSEO. KD from another provider carries `kd_source` on the row and its scale in the report.
+- SE Ranking `web.url.metrics` takes 1 request a second: call it one domain at a time. A treg SERP quote is a ceiling; some routes serve it free.
 
 Recurring billing (rank trackers, AI visibility schedules, saved keyword tracking) always waits for the user.

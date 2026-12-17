@@ -92,6 +92,7 @@ Copy the matching `playbooks/<name>.md` steps into the todo list first. If none 
 | investigation | A read-only question about a ranking, a competitor or a SERP. |
 | keyword-research | Winnable keywords before any page or tool is decided. |
 | new-page | A page for a gated keyword, through to the live URL. |
+| programmatic | Many pages of one pattern from the site's own data, through a data skill in the site repo. |
 | content | Writing or rewriting a page's words. |
 | refresh | A page on page 2, decaying, or cannibalized. |
 | technical-audit | Crawl, index, canonical, schema or speed problems, fixed in a PR. |

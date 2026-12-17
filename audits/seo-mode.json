@@ -2,14 +2,14 @@
   "skill": "seo-mode",
   "auditedAt": "2026-12-17",
   "auditor": "ak:skill-creator audit",
-  "skillMdSha256": "20c8f9cd597c9222d2e00ddfdd0501345ad952718062f4b25cddfd98f0f7f655",
+  "skillMdSha256": "4336b7c8178f577f4148b833f7c6c64c6a07dca84e488fe2ec829a3aa7956497",
   "result": "pass",
   "checks": [
     {
       "id": "structure",
       "name": "Structure and frontmatter",
       "result": "pass",
-      "detail": "quick_validate.py: valid name, description and layout. skill_standard_report.py: 0 errors, 0 warnings. 69 files (SKILL.md, worker.md, README, LICENSE, 21 playbooks, principles, references, 10 scripts with tests). No symlinks."
+      "detail": "quick_validate.py: valid name, description and layout. skill_standard_report.py: 0 errors, 0 warnings. 69 files (SKILL.md, worker.md, README, LICENSE, 22 playbooks, principles, references, 10 scripts with tests). No symlinks."
     },
     {
       "id": "prompt-lint",
@@ -21,7 +21,7 @@
       "id": "executable-code",
       "name": "Executable code",
       "result": "pass",
-      "detail": "Ten Python 3 scripts, standard library only, 151 unit tests pass. No subprocess, eval or shell calls, no install hooks. Every file the scripts write lives in the per-site data folder ~/.seo-mode/<domain>/ ($SEO_DATA), never in the site repo: appends to the spend ledger and outcomes TSV (an old outcomes header is rewritten in place once), the backlog TSV that opportunities.py rewrites while keeping every row and its status, and the sitemap snapshot that sitemap_diff.py replaces. Nothing is deleted."
+      "detail": "Ten Python 3 scripts, standard library only, 166 unit tests pass. No subprocess, eval or shell calls, no install hooks. Every file the scripts write lives in the per-site data folder ~/.seo-mode/<domain>/ ($SEO_DATA), never in the site repo: appends to the spend ledger and outcomes TSV (an old outcomes header is rewritten in place once), the backlog TSV that opportunities.py rewrites while keeping every row and its status, and the sitemap snapshot that sitemap_diff.py replaces. Nothing is deleted."
     },
     {
       "id": "secrets",

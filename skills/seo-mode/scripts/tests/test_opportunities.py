@@ -268,6 +268,29 @@ class Tiers(unittest.TestCase):
         self.assertEqual([r["head"] for r in data["ranked"]], ["pass head"])
         self.assertEqual(data["ranked"][0]["merged"], ["unknown head"])
 
+class GateOutput(unittest.TestCase):
+    def test_gate_json_goes_straight_in(self):
+        gate = [
+            {"keyword": "free cat png", "verdict": "PASS", "reasons": [], "page_type": "asset", "source": "programmatic", "kd_source": "serpstat"},
+            {"keyword": "dog png", "verdict": "FAIL", "reasons": ["kd 40 >= 20", "volume 3 < 10"], "page_type": "asset", "source": "programmatic"},
+        ]
+        data = ranked(gate)
+        self.assertEqual([r["head"] for r in data["ranked"]], ["free cat png"])
+        self.assertEqual((data["ranked"][0]["page_type"], data["ranked"][0]["source"]), ("asset", "programmatic"))
+        self.assertEqual(data["dropped"], [{"head": "dog png", "page_type": "asset", "source": "programmatic", "reason": "kd 40 >= 20; volume 3 < 10"}])
+
+    def test_head_wins_over_keyword(self):
+        data = ranked([row("the head", keyword="the keyword")])
+        self.assertEqual(data["ranked"][0]["head"], "the head")
+
+    def test_a_row_with_neither_head_nor_keyword_exits_2(self):
+        bad = {"page_type": "asset", "source": "programmatic", "verdict": "PASS"}
+        self.assertEqual(run(stdin=json.dumps([bad])).returncode, 2)
+
+    def test_asset_page_type_and_programmatic_source_are_accepted(self):
+        data = ranked([row("pngs", page_type="asset", source="programmatic", volume=50)])
+        self.assertEqual(data["ranked"][0]["page_type"], "asset")
+
 
 class BadInput(unittest.TestCase):
     def test_bad_page_type_exits_2(self):

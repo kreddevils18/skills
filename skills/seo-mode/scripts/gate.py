@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
 import argparse
 import json
+import os
 import sys
 from dataclasses import dataclass
+from urllib.parse import urlparse
 
 INTENTS = ("commercial", "informational", "navigational", "transactional")
 PAGE_TYPES = (
     "guide", "how-to", "definition", "listicle", "comparison", "alternatives", "tool", "template",
-    "use-case", "statistics", "seasonal", "glossary", "checklist", "problem", "landing",
+    "use-case", "statistics", "seasonal", "glossary", "checklist", "problem", "landing", "asset",
 )
+DEFAULT_STRONG_DOMAINS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "references", "strong-domains.txt")
+BASE_KD_SOURCE = "dataforseo"
 PROFILES = {
     "default": {"max_kd": 20, "max_authority": 30, "min_weak": 2, "min_volume": 10},
     "striking": {"max_kd": 10, "min_volume": 100, "min_weak": 0, "min_position": 4, "max_position": 15},
@@ -38,12 +42,30 @@ class Row:
     page_intent: str | None
     serp_format: str | None
     page_format: str | None
-    authorities: tuple[float, ...] | None
+    serp: "Serp | None"
     page_type: str | None = None
     business_potential: int | None = None
     traffic_potential: int | None = None
     competitors_in_top10: int | None = None
     position: float | None = None
+    source: str | None = None
+    kd_source: str | None = None
+    meaning_match: bool | None = None
+
+
+@dataclass(frozen=True)
+class Serp:
+    measured: tuple[float, ...]
+    strong: int
+    unmeasured: int
+
+    @property
+    def counted(self) -> int:
+        return len(self.measured) + self.strong
+
+    @property
+    def listed(self) -> int:
+        return self.counted + self.unmeasured
 
 
 def resolve(profile: str, overrides: dict) -> Thresholds:
@@ -62,12 +84,40 @@ def with_aliases(raw: dict) -> dict:
     return out
 
 
-def serp_authorities(serp: list) -> tuple[float, ...]:
+def bare_domain(value: str) -> str:
+    value = value.strip().lower()
+    if "//" in value:
+        value = urlparse(value).hostname or ""
+    value = value.split("/", 1)[0].split(":", 1)[0]
+    return value[4:] if value.startswith("www.") else value
+
+
+def load_strong_domains(path: str) -> frozenset[str]:
+    if not path:
+        return frozenset()
+    with open(path) as f:
+        return frozenset(d for d in (bare_domain(line) for line in f) if d)
+
+
+def is_strong(domain: str, strong: frozenset[str]) -> bool:
+    return any(domain == s or domain.endswith("." + s) for s in strong)
+
+
+def read_serp(serp: list, strong: frozenset[str]) -> Serp:
     listed = [item for item in serp if not ("domain" in item and not item["domain"])]
-    return tuple(float(item["authority"]) for item in listed[:10] if item.get("authority") is not None)
+    measured, known, unmeasured = [], 0, 0
+    for item in listed[:10]:
+        domain = bare_domain(str(item.get("domain") or item.get("url") or ""))
+        if domain and is_strong(domain, strong):
+            known += 1
+        elif item.get("authority") is not None:
+            measured.append(float(item["authority"]))
+        else:
+            unmeasured += 1
+    return Serp(tuple(measured), known, unmeasured)
 
 
-def parse_row(raw: dict) -> Row:
+def parse_row(raw: dict, strong: frozenset[str] = frozenset()) -> Row:
     raw = with_aliases(raw)
     keyword = str(raw.get("keyword", "")).strip()
     if not keyword:
@@ -92,10 +142,16 @@ def parse_row(raw: dict) -> Row:
             raise ValueError(f"{keyword}: {key}={value} is out of range")
         return value
 
+    def flag(key):
+        value = raw.get(key)
+        if value is not None and not isinstance(value, bool):
+            raise ValueError(f"{keyword}: {key}={value!r} must be true or false")
+        return value
+
     serp = raw.get("serp")
-    authorities = None
+    parsed = None
     if serp is not None:
-        authorities = serp_authorities(serp)
+        parsed = read_serp(serp, strong)
 
     return Row(
         keyword=keyword,
@@ -105,12 +161,15 @@ def parse_row(raw: dict) -> Row:
         page_intent=label("page_intent", INTENTS),
         serp_format=label("serp_format", PAGE_TYPES),
         page_format=label("page_format", PAGE_TYPES),
-        authorities=authorities,
+        serp=parsed,
         page_type=label("page_type", PAGE_TYPES),
         business_potential=bounded("business_potential", int, 0, 3),
         traffic_potential=bounded("traffic_potential", int, 0),
         competitors_in_top10=bounded("competitors_in_top10", int, 0),
         position=bounded("position", float, 1),
+        source=label("source"),
+        kd_source=label("kd_source"),
+        meaning_match=flag("meaning_match"),
     )
 
 
@@ -120,7 +179,16 @@ def demand(row: Row) -> tuple[int | None, str]:
     return row.volume, "volume"
 
 
+def kd_scale(row: Row) -> str:
+    if row.kd_source and row.kd_source != BASE_KD_SOURCE:
+        return f" ({row.kd_source} scale)"
+    return ""
+
+
 def judge(row: Row, t: Thresholds) -> tuple[str, list[str]]:
+    if row.meaning_match is False:
+        return "FAIL", ["SERP means something else"]
+
     fails, unknowns = [], []
 
     volume, source = demand(row)
@@ -132,15 +200,21 @@ def judge(row: Row, t: Thresholds) -> tuple[str, list[str]]:
     if row.kd is None:
         unknowns.append("kd")
     elif row.kd >= t.max_kd:
-        fails.append(f"kd {row.kd:g} >= {t.max_kd:g}")
+        fails.append(f"kd {row.kd:g}{kd_scale(row)} >= {t.max_kd:g}")
 
     if t.min_weak > 0:
-        if row.authorities is None or not row.authorities:
+        if row.serp is None or not row.serp.listed:
             unknowns.append("serp authority")
         else:
-            weak = sum(1 for a in row.authorities if a <= t.max_authority)
+            weak = sum(1 for a in row.serp.measured if a <= t.max_authority)
             if weak < t.min_weak:
-                fails.append(f"{weak} of top {len(row.authorities)} at authority <= {t.max_authority:g}, need {t.min_weak}")
+                if weak + row.serp.unmeasured >= t.min_weak:
+                    unknowns.append("serp authority")
+                else:
+                    fails.append(
+                        f"{weak} weak of {row.serp.counted} ({len(row.serp.measured)} measured, "
+                        f"{row.serp.strong} known strong, {row.serp.unmeasured} unmeasured), need {t.min_weak}"
+                    )
 
     if row.intent is None or row.page_intent is None:
         unknowns.append("intent")
@@ -212,8 +286,17 @@ def entry(row: Row, verdict: str, reasons: list[str], profile: str) -> dict:
         out["profile"] = profile
     if row.page_type:
         out["page_type"] = row.page_type
+    if row.volume is not None:
+        out["volume"] = row.volume
     if row.traffic_potential is not None:
+        out["traffic_potential"] = row.traffic_potential
         out["volume_source"] = "traffic_potential"
+    if row.business_potential is not None:
+        out["business_potential"] = row.business_potential
+    if row.source:
+        out["source"] = row.source
+    if row.kd_source:
+        out["kd_source"] = row.kd_source
     return out
 
 
@@ -242,6 +325,7 @@ def main() -> int:
     p.add_argument("--min-competitors", type=int, help="competitors_in_top10 needed; a row without it is UNKNOWN")
     p.add_argument("--min-position", type=float, help="our current position must be at least this; a row without position is UNKNOWN")
     p.add_argument("--max-position", type=float, help="our current position must be at most this; a row without position is UNKNOWN")
+    p.add_argument("--strong-domains", default=DEFAULT_STRONG_DOMAINS, metavar="PATH", help="file of domains that always count as strong, one per line (default references/strong-domains.txt; empty string disables)")
     p.add_argument("--json", action="store_true", help="print JSON instead of a markdown table")
     args = p.parse_args()
 
@@ -250,10 +334,11 @@ def main() -> int:
         "min_business": args.min_business, "min_competitors": args.min_competitors,
         "min_position": args.min_position, "max_position": args.max_position,
     })
-    data = json.load(open(args.file) if args.file else sys.stdin)
     try:
-        rows = [parse_row(r) for r in data]
-    except (ValueError, KeyError, TypeError) as e:
+        strong = load_strong_domains(args.strong_domains)
+        data = json.load(open(args.file) if args.file else sys.stdin)
+        rows = [parse_row(r, strong) for r in data]
+    except (OSError, json.JSONDecodeError, ValueError, KeyError, TypeError, AttributeError) as e:
         print(f"gate: bad input: {e}", file=sys.stderr)
         return 2
 

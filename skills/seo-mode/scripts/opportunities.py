@@ -7,9 +7,9 @@ import sys
 from dataclasses import dataclass, field
 
 PAGE_TYPES = ("guide", "how-to", "definition", "listicle", "comparison", "alternatives", "tool", "template",
-              "use-case", "statistics", "seasonal", "glossary", "checklist", "problem", "landing")
+              "use-case", "statistics", "seasonal", "glossary", "checklist", "problem", "landing", "asset")
 SOURCES = ("striking", "gap", "tool", "vs", "template", "use-case", "statistics", "seasonal", "question",
-           "ai-prompt", "site-search", "community", "competitor-new", "changelog", "refresh")
+           "ai-prompt", "site-search", "community", "competitor-new", "changelog", "refresh", "programmatic")
 VERDICTS = ("PASS", "UNKNOWN", "FAIL")
 EFFORTS = ("S", "M", "L")
 STATUSES = ("proposed", "accepted", "building", "shipped", "rejected", "dropped")
@@ -76,7 +76,7 @@ class Ranked:
 def parse_candidate(raw, index: int) -> Candidate:
     if not isinstance(raw, dict):
         raise ValueError(f"row {index}: not an object")
-    head = raw.get("head")
+    head = raw.get("head") or raw.get("keyword")
     if not isinstance(head, str) or not head.strip():
         raise ValueError(f"row {index}: head must be a non-empty string")
     head = head.strip()

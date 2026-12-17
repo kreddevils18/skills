@@ -55,6 +55,28 @@ def append(file: str, kind: str, tool: str, usd: float | None, ref: str, note: s
         })
 
 
+def price_error(args) -> str | None:
+    batch = args.calls is not None or args.usd_per_call is not None
+    if args.usd is not None and batch:
+        return "--usd cannot be combined with --calls or --usd-per-call"
+    if batch and (args.calls is None or args.usd_per_call is None):
+        return "--calls and --usd-per-call go together"
+    if batch and (args.calls < 1 or args.usd_per_call < 0):
+        return "--calls must be at least 1 and --usd-per-call at least 0"
+    if args.cmd == "quote":
+        return None if args.usd is not None or batch else "quote needs --usd, or --calls with --usd-per-call"
+    priced = args.usd is not None or batch
+    if priced == args.unpriced:
+        return "spend needs exactly one of --usd, --calls with --usd-per-call, or --unpriced"
+    return None
+
+
+def price(args) -> tuple[float | None, str]:
+    if args.calls is not None:
+        return args.calls * args.usd_per_call, f"{args.calls} calls x ${args.usd_per_call:g}/call"
+    return args.usd, ""
+
+
 def main() -> int:
     p = argparse.ArgumentParser(description="Spend ledger for paid SEO data calls. One TSV per run.")
     p.add_argument("--file", help="ledger path (default $SEO_LEDGER, else $SEO_DATA/spend.tsv)")
@@ -63,12 +85,16 @@ def main() -> int:
 
     q = sub.add_parser("quote", help="check a planned call against the budget; exit 3 when it would go over")
     q.add_argument("--tool", required=True)
-    q.add_argument("--usd", type=float, required=True, help="price or max_cost cap of the planned call")
+    q.add_argument("--usd", type=float, help="price or max_cost cap of the planned call")
+    q.add_argument("--calls", type=int, help="number of planned calls; use with --usd-per-call instead of --usd")
+    q.add_argument("--usd-per-call", type=float, help="unit price of one call; total is --calls times this")
     q.add_argument("--note", default="")
 
     s = sub.add_parser("spend", help="record a call that ran, at its real cost")
     s.add_argument("--tool", required=True)
     s.add_argument("--usd", type=float, help="real cost of the call")
+    s.add_argument("--calls", type=int, help="number of calls made; use with --usd-per-call instead of --usd")
+    s.add_argument("--usd-per-call", type=float, help="unit price of one call; total is --calls times this, the unit price is added to the note")
     s.add_argument("--unpriced", action="store_true", help="the provider returned no USD cost; record the call without one")
     s.add_argument("--ref", default="", help="call id, run id or report id")
     s.add_argument("--note", default="")
@@ -80,9 +106,14 @@ def main() -> int:
     sub.add_parser("total", help="print spent, budget and what is left")
 
     args = p.parse_args()
-    if args.cmd == "spend" and (args.usd is None) == (not args.unpriced):
-        print("ledger: bad input: spend needs exactly one of --usd or --unpriced", file=sys.stderr)
-        return 2
+    if args.cmd in ("quote", "spend"):
+        error = price_error(args)
+        if error:
+            print(f"ledger: bad input: {error}", file=sys.stderr)
+            return 2
+        total, unit_note = price(args)
+        if unit_note:
+            args.note = f"{unit_note}; {args.note}" if args.note else unit_note
     file = path(args)
     rows = read(file)
     approvals = [float(r["usd"]) for r in rows if r["kind"] == "approve"]
@@ -90,19 +121,20 @@ def main() -> int:
     used = spent(rows)
 
     if args.cmd == "quote":
-        after = used + args.usd
+        after = used + total
+        shown = f"{args.tool} {unit_note} = ${total:.4f}" if unit_note else f"{args.tool} ${total:.4f}"
         if after > budget + 1e-9:
-            print(f"OVER: {args.tool} ${args.usd:.4f} would bring the run to ${after:.4f}, budget ${budget:.2f}. Ask the user, then `approve --usd <new budget>`.")
+            print(f"OVER: {shown} would bring the run to ${after:.4f}, budget ${budget:.2f}. Ask the user, then `approve --usd <new budget>`.")
             return 3
-        print(f"OK: {args.tool} ${args.usd:.4f}, run at ${after:.4f} of ${budget:.2f}")
+        print(f"OK: {shown}, run at ${after:.4f} of ${budget:.2f}")
         return 0
     if args.cmd == "spend":
         if args.unpriced:
             append(file, "spend", args.tool, None, args.ref, args.note)
             print(f"logged {args.tool} unpriced; run at ${used:.4f} of ${budget:.2f}, {unpriced(rows) + 1} unpriced call(s)")
             return 0
-        append(file, "spend", args.tool, args.usd, args.ref, args.note)
-        print(f"logged ${args.usd:.4f} for {args.tool}; run at ${used + args.usd:.4f} of ${budget:.2f}")
+        append(file, "spend", args.tool, total, args.ref, args.note)
+        print(f"logged ${total:.4f} for {args.tool}; run at ${used + total:.4f} of ${budget:.2f}")
         return 0
     if args.cmd == "approve":
         append(file, "approve", "user", args.usd, "", args.note)
