@@ -12,6 +12,6 @@
 8. Check internal links on ship day. Run `python3 <seo-mode>/scripts/link_graph.py` against the built site (`--html-dir`) or the sitemap (`--sitemap`). The new page needs at least 3 contextual links from existing relevant pages, is not an ORPHAN, and sits at click depth 3 or less. Add the missing links and run it again.
 9. Run `python3 <seo-mode>/scripts/image_audit.py` on the page: alt text, file size, dimensions, fetchpriority. Fix every finding.
 10. Ship through `playbooks/ship.md`: the PR, the deploy pause, the live check, IndexNow after the page is live.
-11. Record the ship with `python3 <seo-mode>/scripts/outcomes.py predict` (keyword, URL, ship date, gate verdict and its inputs) and log the date in the site memory. The first read is 28 days later (Report playbook).
+11. Record the ship with `python3 <seo-mode>/scripts/outcomes.py predict` (keyword, URL, ship date, gate verdict and its inputs, plus `--profile` and `--page-type`) and log the date in the site memory. The first read is 28 days later (Report playbook).
 
 **Reply:** the page and its keywords, the spec it follows, the PR, live screenshots, link and image audit results, what to measure and when, spend.

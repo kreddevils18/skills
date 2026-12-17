@@ -27,6 +27,7 @@ Then run `/seo-mode setup` once. It writes `~/.claude/rules/seo-mode-models.md` 
 | You say | Playbook |
 | --- | --- |
 | "Which keywords can we win for this app?" | keyword-research |
+| "What should we build next?" | opportunities |
 | "Write a page for the keyword that passed" | new-page, content |
 | "This post is stuck on page 2" | refresh |
 | "Clicks dropped last week" | traffic-drop |
@@ -40,10 +41,10 @@ Then run `/seo-mode setup` once. It writes `~/.claude/rules/seo-mode-models.md` 
 | Folder | Holds |
 | --- | --- |
 | `SKILL.md`, `worker.md` | The router and the rules every delegate reads first |
-| `playbooks/` | 20 playbooks: one per kind of task, plus setup, shipping and self-improvement |
+| `playbooks/` | 21 playbooks: one per kind of task, plus setup, shipping and self-improvement |
 | `principles/` | Search principles and working principles, one file each |
 | `references/` | Connectors and fallbacks, E-E-A-T, on-page rules, writing rules, proof store, site memory |
-| `scripts/` | Python 3 standard library only, with tests: `gate.py`, `ledger.py`, `outcomes.py`, `cluster.py`, `verify_redirects.py`, `link_graph.py`, `image_audit.py`, `lint_prose.py` |
+| `scripts/` | Python 3 standard library only, with tests: `gate.py`, `ledger.py`, `outcomes.py`, `cluster.py`, `opportunities.py`, `sitemap_diff.py`, `verify_redirects.py`, `link_graph.py`, `image_audit.py`, `lint_prose.py` |
 
 Run the tests with `python3 -m unittest discover -s scripts/tests` from this folder.
 

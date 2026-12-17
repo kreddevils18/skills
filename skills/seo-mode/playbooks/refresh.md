@@ -1,6 +1,6 @@
 ### Refresh
 
-**You own the diagnosis.** For a page stuck on positions 5 to 20, decaying, or sharing an intent with another page.
+**You own the diagnosis.** For a page stuck on positions 4 to 15, decaying, or sharing an intent with another page.
 
 1. Pull the page's queries from Search Console over two equal windows. Separate low visibility (impressions) from low click-through (CTR at the position).
 2. Read the live SERP for its main query. A page already in the top 3 gets a "leave alone" row unless something on it is broken (a dead link, a wrong price, a failed check). Stop there for that page.

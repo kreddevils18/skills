@@ -57,6 +57,84 @@ class Gate(unittest.TestCase):
         out = run("gate.py", stdin=json.dumps([row(intent="buy-ish")]))
         self.assertEqual(out.returncode, 2)
 
+    def test_unknown_format_is_refused_and_lists_the_page_types(self):
+        for field in ("serp_format", "page_format", "page_type"):
+            with self.subTest(field=field):
+                out = run("gate.py", stdin=json.dumps([row(**{field: "landing-page"})]))
+                self.assertEqual(out.returncode, 2)
+                self.assertIn("listicle", out.stderr)
+                self.assertIn("alternatives", out.stderr)
+
+    def test_every_listed_page_type_is_accepted_and_missing_stays_unknown(self):
+        for kind in ("guide", "how-to", "alternatives", "landing", "glossary"):
+            with self.subTest(kind=kind):
+                self.assertEqual(verdicts([row(serp_format=kind, page_format=kind, page_type=kind)]), {"no buy year rules": "PASS"})
+        self.assertEqual(verdicts([row(page_format=None)]), {"no buy year rules": "UNKNOWN"})
+
+    def test_profile_is_printed_above_the_table(self):
+        out = run("gate.py", "--profile", "gap", stdin=json.dumps([row(competitors_in_top10=3)]))
+        self.assertEqual(out.stdout.splitlines()[0], "profile: gap")
+
+    def test_striking_needs_a_position_in_range_and_skips_the_weak_domain_rule(self):
+        strong = [{"url": "a", "authority": 90}, {"url": "b", "authority": 80}]
+        rows = [
+            row(keyword="in range", kd=8, volume=150, position=9, serp=strong),
+            row(keyword="too high", kd=8, volume=150, position=2, serp=strong),
+            row(keyword="no position", kd=8, volume=150, serp=strong),
+        ]
+        self.assertEqual(verdicts(rows, "--profile", "striking"), {"in range": "PASS", "too high": "FAIL", "no position": "UNKNOWN"})
+        out = run("gate.py", "--profile", "striking", stdin=json.dumps(rows))
+        self.assertIn("position 2 outside 4-15", out.stdout)
+        self.assertEqual(verdicts([rows[0]]), {"in range": "FAIL"})
+
+    def test_gap_needs_competitors_in_the_top_ten(self):
+        rows = [
+            row(keyword="gap", kd=25, volume=25, competitors_in_top10=3),
+            row(keyword="no competitors", kd=25, volume=25, competitors_in_top10=1),
+        ]
+        self.assertEqual(verdicts(rows, "--profile", "gap"), {"gap": "PASS", "no competitors": "FAIL"})
+        out = run("gate.py", "--profile", "gap", stdin=json.dumps(rows))
+        self.assertIn("1 competitors in top 10, need 2", out.stdout)
+
+    def test_bofu_accepts_zero_volume_and_needs_business_potential(self):
+        rows = [
+            row(keyword="vs", volume=0, business_potential=3),
+            row(keyword="weak money", volume=0, business_potential=1),
+        ]
+        self.assertEqual(verdicts(rows, "--profile", "bofu"), {"vs": "PASS", "weak money": "FAIL"})
+        self.assertEqual(verdicts([rows[0]]), {"vs": "FAIL"})
+
+    def test_traffic_potential_replaces_volume(self):
+        rows = [
+            row(keyword="big topic", volume=5, traffic_potential=500),
+            row(keyword="small topic", volume=5000, traffic_potential=3),
+        ]
+        self.assertEqual(verdicts(rows), {"big topic": "PASS", "small topic": "FAIL"})
+        out = run("gate.py", stdin=json.dumps(rows))
+        self.assertIn("| 500 (traffic potential) |", out.stdout)
+        self.assertIn("traffic potential 3 < 10", out.stdout)
+
+    def test_zero_business_potential_fails_and_missing_shows_a_question_mark(self):
+        rows = [row(keyword="no money", business_potential=0), row(keyword="unscored")]
+        self.assertEqual(verdicts(rows), {"no money": "FAIL", "unscored": "PASS"})
+        out = run("gate.py", stdin=json.dumps(rows))
+        self.assertIn("no business potential", out.stdout)
+        self.assertRegex(out.stdout, r"\| PASS \| unscored \| 880 \| 12 \| \? \|")
+
+    def test_business_potential_out_of_range_is_refused(self):
+        self.assertEqual(run("gate.py", stdin=json.dumps([row(business_potential=4)])).returncode, 2)
+
+    def test_flags_override_a_profile(self):
+        gap = row(keyword="gap", kd=25, volume=25, competitors_in_top10=3)
+        self.assertEqual(verdicts([gap], "--profile", "gap"), {"gap": "PASS"})
+        self.assertEqual(verdicts([gap], "--profile", "gap", "--max-kd", "20"), {"gap": "FAIL"})
+        self.assertEqual(verdicts([gap], "--profile", "gap", "--min-competitors", "4"), {"gap": "FAIL"})
+        strong = row(keyword="strong", kd=8, volume=150, position=9, serp=[{"url": "a", "authority": 90}, {"url": "b", "authority": 80}])
+        self.assertEqual(verdicts([strong], "--profile", "striking", "--min-weak", "2"), {"strong": "FAIL"})
+
+    def test_unknown_profile_is_refused(self):
+        self.assertEqual(run("gate.py", "--profile", "nope", stdin="[]").returncode, 2)
+
 
 class Ledger(unittest.TestCase):
     def setUp(self):
@@ -97,8 +175,8 @@ class Outcomes(unittest.TestCase):
     def out(self, *args):
         return run("outcomes.py", *args, env=self.env)
 
-    def ship(self, kw, day, verdict="PASS", kd="12"):
-        self.assertEqual(self.out("predict", "--keyword", kw, "--url", "/" + kw, "--shipped", day, "--verdict", verdict, "--kd", kd).returncode, 0)
+    def ship(self, kw, day, verdict="PASS", kd="12", *extra):
+        self.assertEqual(self.out("predict", "--keyword", kw, "--url", "/" + kw, "--shipped", day, "--verdict", verdict, "--kd", kd, *extra).returncode, 0)
 
     def test_observation_needs_a_prediction(self):
         self.assertEqual(self.out("observe", "--keyword", "ghost", "--day", "2026-12-01", "--position", "3").returncode, 2)
@@ -113,6 +191,55 @@ class Outcomes(unittest.TestCase):
         table = self.out("calibrate", "--today", "2026-12-17").stdout
         self.assertIn("| PASS | kd 10-19 | 3 | 2 | 2 | 1 | 50% |", table)
         self.assertIn("too few to change a threshold", table)
+
+    def test_calibrate_keeps_profiles_apart(self):
+        for i in range(10):
+            self.ship(f"default {i}", "2026-09-01")
+            self.out("observe", "--keyword", f"default {i}", "--day", "2026-11-30", "--position", "5")
+        self.ship("gap one", "2026-09-01", "PASS", "25", "--profile", "gap", "--page-type", "alternatives")
+        self.out("observe", "--keyword", "gap one", "--day", "2026-11-30", "--position", "40")
+        table = self.out("calibrate", "--today", "2026-12-17").stdout
+        default_part, gap_part = table.split("profile: gap")
+        self.assertIn("profile: default", default_part)
+        self.assertIn("| PASS | kd 10-19 | 10 | 10 | 10 | 10 | 100% |", default_part)
+        self.assertNotIn("too few", default_part)
+        self.assertIn("| PASS | kd 20-39 | 1 | 1 | 1 | 0 | 0% |", gap_part)
+        self.assertIn("1 matured observation(s) for profile gap: too few to change a threshold", gap_part)
+
+    def test_profile_and_page_type_are_stored(self):
+        self.ship("alt", "2026-09-01", "PASS", "12", "--profile", "bofu", "--page-type", "alternatives")
+        with open(self.env["SEO_OUTCOMES"]) as f:
+            header, line = f.read().splitlines()
+        cells = dict(zip(header.split("\t"), line.split("\t")))
+        self.assertEqual((cells["profile"], cells["page_type"]), ("bofu", "alternatives"))
+
+    def test_predict_refuses_an_unknown_profile_or_page_type(self):
+        base = ("predict", "--keyword", "k", "--url", "/k", "--shipped", "2026-09-01", "--verdict", "PASS")
+        self.assertEqual(self.out(*base, "--profile", "nope").returncode, 2)
+        self.assertEqual(self.out(*base, "--page-type", "nope").returncode, 2)
+
+    def test_old_tsv_without_the_new_columns_still_calibrates(self):
+        old = ["kind", "keyword", "url", "day", "verdict", "kd", "volume", "weak", "position", "clicks", "impressions", "note"]
+        rows = [
+            ["predict", "legacy", "/legacy", "2026-09-01", "PASS", "12", "", "", "", "", "", ""],
+            ["observe", "legacy", "", "2026-11-30", "", "", "", "", "4", "", "", ""],
+        ]
+        with open(self.env["SEO_OUTCOMES"], "w") as f:
+            for r in [old, *rows]:
+                f.write("\t".join(r) + "\n")
+        table = self.out("calibrate", "--today", "2026-12-17").stdout
+        self.assertIn("profile: default", table)
+        self.assertIn("| PASS | kd 10-19 | 1 | 1 | 1 | 1 | 100% |", table)
+
+    def test_new_rows_join_an_old_tsv_under_the_new_header(self):
+        old = ["kind", "keyword", "url", "day", "verdict", "kd", "volume", "weak", "position", "clicks", "impressions", "note"]
+        with open(self.env["SEO_OUTCOMES"], "w") as f:
+            f.write("\t".join(old) + "\n" + "\t".join(["predict", "legacy", "/legacy", "2026-09-01", "PASS", "12", "", "", "", "", "", ""]) + "\n")
+        self.ship("fresh", "2026-09-01", "PASS", "25", "--profile", "gap")
+        table = self.out("calibrate", "--today", "2026-12-17").stdout
+        self.assertIn("profile: default", table)
+        self.assertIn("profile: gap", table)
+        self.assertIn("| PASS | kd 10-19 | 1 | 1 | 0 | 0 | n/a |", table)
 
 
 class Prose(unittest.TestCase):

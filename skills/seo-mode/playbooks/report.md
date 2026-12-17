@@ -11,5 +11,6 @@
 7. Write the report with the answer first, then what changed and what to do next, not charts. With OpenSEO, save it as a report. Without, save markdown in `seo/reports/`.
 8. A report is private by default. Publish or share it only when the user asks. A re-run on the same subject replaces the previous report instead of adding a second.
 9. The chat gets the link or path, the verdict and the lead action. The report holds the rest.
+10. For a monthly report, end by running `playbooks/opportunities.md` on the data already pulled. Put its top 3 under "what to do next". Nothing is built without the user's pick.
 
-**Reply:** the link or path, the verdict, the lead action, what is noise, spend.
+**Reply:** the link or path, the verdict, the lead action, what is noise, the top 3 opportunities for a monthly report, spend.

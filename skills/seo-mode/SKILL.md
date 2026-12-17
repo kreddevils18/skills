@@ -1,6 +1,6 @@
 ---
 name: seo-mode
-description: "Run SEO work with engineering rigor: pick a playbook (keyword research, new page, content, refresh, technical audit, migration, traffic drop, AI visibility, entity profiles, preferred source, links, report, ship, setup, improve), price every paid data call against a run budget, gate keywords before any page is built, and prove results on the live URL. Self-contained; SEO data connectors are optional. Use for /seo-mode, or when the user asks to plan, build, fix or measure organic search work for a site in SEO mode."
+description: "Run SEO work with engineering rigor: pick a playbook (opportunities, keyword research, new page, content, refresh, technical audit, migration, traffic drop, AI visibility, entity profiles, preferred source, links, report, ship, setup, improve), price every paid data call against a run budget, gate keywords before any page is built, and prove results on the live URL. Self-contained; SEO data connectors are optional. Use for /seo-mode, or when the user asks to plan, build, fix or measure organic search work for a site in SEO mode."
 disable-model-invocation: true
 ---
 
@@ -55,6 +55,8 @@ Read the file in `principles/` in full for any principle you apply.
 
 **Always pause** for: spend past the run budget (default $1.00, `SEO_BUDGET_USD`); anything that bills on a schedule (rank trackers, AI visibility schedules, saved keyword tracking); anything sent to a person (outreach email, directory or forum submission, social post); a deploy; IndexNow or sitemap submission of a URL that is not live; a redirect or noindex on a page with traffic; deleting a page.
 
+**Earned autonomy.** A kind of change the user has merged unedited many times can stop pausing for that site, through the Improve playbook and the user's yes. One revert brings the pause back. Spend, scheduled billing and anything sent to a person always pause.
+
 **Two failed fixes stop the line.** When two fixes built on one premise fail, write the premise down and test it directly before a third.
 
 **No is an acceptable answer.** A keyword that fails the gate, a page that should not exist, a link not worth asking for: say so with the evidence.
@@ -85,6 +87,7 @@ Match the task to `playbooks/<name>.md` and copy its steps into the todo list fi
 
 | Playbook | For |
 |---|---|
+| opportunities | "What should we build next?": ideas by page type and source, gated, scored and kept in `seo/backlog.tsv`. `/seo-mode` with no task runs it. |
 | investigation | A read-only question: where a page ranks, why a competitor wins, what a SERP wants. |
 | keyword-research | Choosing winnable keywords before any page, template or tool is decided. |
 | new-page | A page for a keyword that passed the gate, through to the live URL. |

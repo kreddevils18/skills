@@ -8,6 +8,11 @@ The site memory holds what every SEO task needs to know about the site. Read it 
 - With OpenSEO connected: the project context holds the same fields.
 - Never keep both.
 
+## Other site files
+
+- `seo/backlog.tsv`: the opportunities backlog, one row per idea with its status (proposed, accepted, building, shipped or rejected). Written by `scripts/opportunities.py`.
+- `seo/competitors/`: one sitemap snapshot per competitor, `seo/competitors/<host>.txt`. Written by `scripts/sitemap_diff.py`.
+
 ## Rules
 
 - Confirm facts with the user before writing them.
