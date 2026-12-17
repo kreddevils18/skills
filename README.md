@@ -11,6 +11,7 @@ Some of them are also listed, with install commands and the full instructions, a
 | [smart-app-banner](skills/smart-app-banner) | ASO | Adds, fixes or checks Apple's Smart App Banner (`apple-itunes-app` meta tag) so a website promotes its iOS app in Safari. |
 | [google-preferred-source](skills/google-preferred-source) | Marketing | Adds a Google "Preferred source" button as a no-JavaScript deeplink in the site's own component, so readers can pick the site in Top Stories, AI Mode and AI Overviews. |
 | [organization-sameas](skills/organization-sameas) | Marketing | Decides which official profiles belong in a site's schema.org `sameAs`, ships the change and proves it is live. |
+| [seo-mode](skills/seo-mode) | SEO | Runs SEO work by playbook: gates keywords before any page, prices every paid data call, and proves changes on the live URL. Self-contained, connectors optional. |
 
 ## Install
 
@@ -76,6 +77,8 @@ skills/
     LICENSE      notice of the skill it derives from, when it derives from one
 audits/
   <skill-name>.json   latest security audit
+agents/
+  <agent-name>.md     optional subagent a skill delegates to
 ```
 
 ## License
