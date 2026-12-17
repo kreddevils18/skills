@@ -1,0 +1,21 @@
+### Screenshots
+
+**You own the story and the specs. Delegate the image production, review every frame.** Covers screenshots, the app preview video, the Play promo video and the Play feature graphic. Run once per store and per device class.
+
+1. Read `aso/context.md`: what the app does, the audience, the keyword map, the dark mode status and the locales. Read the screenshot, preview video and graphic rules in `references/store-rules.md`.
+2. Open the top results for the head keyword in the target storefront and look at their first three screenshots, their icon and their rating (**the-store-is-the-spec**). Write down what the bar looks like and what no rival says yet. Do not copy a layout or a line.
+3. Write the story before any image. The first three screenshots tell it, because they show in search results and decide the tap (**win-the-first-screen**). Frame 1 answers "what is this and why do I want it". Frames 2 and 3 show the two next strongest benefits.
+4. One message per screenshot. Write each as a single sentence of the user's gain, with the keyword it supports when it fits. The caption is short and the benefit comes first. List the order of all frames and the one-line message of each.
+5. Use real app UI. Capture the app on the device class in question and set up the data so the screen looks used and not empty. Do not show a feature the app does not have, a screen from a future version, or a competitor's logo (**play-by-store-rules**).
+6. Write each caption under `references/writing.md`. A caption states the benefit in words the user would say. It carries no price, ranking or award claim. Run `python3 <aso-mode>/scripts/lint_prose.py` on the caption list.
+7. Delegate the production to a `builder` agent or the user's design tool, with the story list, the captions, the frames to capture and the output sizes. One folder per store, device and locale: `aso/screenshots/<store>/<device>/<locale>/`, files named so they sort in display order (`01-...`, `02-...`).
+8. Check the sizes with `python3 <aso-mode>/scripts/screenshots.py --store <store> --device <device> <folder>`, once per device: App Store `iphone-6.1`, `iphone-6.9`, `iphone-6.5`, `ipad-13` (which sizes are required is in `references/store-rules.md`); Play `phone`, `tablet-7`, `tablet-10`, `feature-graphic`. Fix every error. Read each warning and fix it or justify it.
+9. For the Play feature graphic, make one 1024 by 500 image with no transparency that still reads when it is cropped small. Check it with `--device feature-graphic`. It carries the app name and one benefit, in readable text.
+10. For an app preview video (App Store) or a promo video (Play), take the length and the first seconds from `references/store-rules.md`. Show the main job in the first seconds, in the app, and design for sound off, because many people watch muted. The Play promo video is a YouTube link that follows the rules in `references/store-rules.md`. Confirm the video specs in App Store Connect and Play Console before exporting.
+11. Localize captions per `playbooks/localization.md`: re-render with the translated text and check that the longest locale string still fits the frame. Captions are translated by a native reader, not copied from the keyword research.
+12. Make dark mode variants only when the app has a dark mode. A listing that shows a dark screen the app lacks is a false claim.
+13. Review the frames yourself against the story list. Each frame has one message, the first three read in order, no text is cut off, and nothing shown is missing from the app. Send it back with the failing frames named.
+14. Record the baseline: product page conversion rate and impressions by source, with country and dates. A set that replaces a live one is a change to measure (**measure-with-the-lag**). A split test of two sets goes through `playbooks/conversion-test.md` (**test-one-variable**).
+15. Uploading the set, or submitting a version that carries it, waits for the user. Hand the folders to `playbooks/ship.md`. Done means the live page shows the frames in the target storefront (**verify-on-the-live-listing**), with a labelled screenshot.
+
+**Reply:** the story list with the caption of each frame, the `scripts/screenshots.py` result per device, the video and graphic status, the baseline, the folders written, spend.

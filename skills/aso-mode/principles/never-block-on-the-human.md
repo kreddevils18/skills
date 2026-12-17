@@ -1,0 +1,3 @@
+# Never block on the human
+
+Reversible work proceeds: research inside the budget, drafts, branches, local metadata files, edits. Do it, then show the result and the reason. Wait only for what cannot be undone or costs money past the budget: spend over the run budget, recurring billing (keyword trackers, Apple Ads campaigns), submitting a version or metadata for review, releasing a version, editing live promotional text, publishing a custom page, in-app event or promotional content, starting a conversion test, a public review reply or anything else sent to a person, a website deploy, and deleting a locale, page or asset. Product direction is the user's; execution does not wait.

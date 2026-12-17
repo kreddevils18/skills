@@ -8,7 +8,7 @@ Some of them are also listed, with install commands and the full instructions, a
 
 | Skill | Type | What it does |
 | --- | --- | --- |
-| [smart-app-banner](skills/smart-app-banner) | ASO | Adds, fixes or checks Apple's Smart App Banner (`apple-itunes-app` meta tag) so a website promotes its iOS app in Safari. |
+| [aso-mode](skills/aso-mode) | ASO | Runs App Store and Google Play listing work by playbook: gates keywords before they take a slot, checks metadata and screenshots by script, prices every paid data call, and proves changes on the live listing. Includes the Smart App Banner. Self-contained, connectors optional. |
 | [seo-mode](skills/seo-mode) | SEO | Runs SEO work by playbook: gates keywords before any page, prices every paid data call, and proves changes on the live URL. Self-contained, connectors optional. |
 
 ## Install
@@ -16,7 +16,7 @@ Some of them are also listed, with install commands and the full instructions, a
 With the [skills CLI](https://github.com/vercel-labs/skills), install one skill:
 
 ```sh
-npx skills add https://github.com/kreddevils18/skills --skill smart-app-banner
+npx skills add https://github.com/kreddevils18/skills --skill aso-mode
 ```
 
 Or every skill in this repository:
@@ -28,7 +28,7 @@ npx skills add https://github.com/kreddevils18/skills
 The CLI asks which agents to install for. To skip the questions, name the agents and install for every project (`-g`):
 
 ```sh
-npx skills add https://github.com/kreddevils18/skills --skill smart-app-banner -g -a claude-code -a codex
+npx skills add https://github.com/kreddevils18/skills --skill aso-mode -g -a claude-code -a codex
 ```
 
 List the skills without installing anything:
@@ -41,7 +41,7 @@ npx skills add https://github.com/kreddevils18/skills --list
 
 ```sh
 git clone https://github.com/kreddevils18/skills
-cp -R skills/skills/smart-app-banner ~/.claude/skills/
+cp -R skills/skills/aso-mode ~/.claude/skills/
 ```
 
 | Agent | Every project | One repository |
@@ -60,7 +60,6 @@ Results live in [`audits/`](audits), one JSON file per skill. Each records the S
 
 | Skill | Result | Audited |
 | --- | --- | --- |
-| smart-app-banner | Pass, 7 of 7 checks | 2026-10-14 |
 
 ## Layout
 
