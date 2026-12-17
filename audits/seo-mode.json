@@ -1,0 +1,51 @@
+{
+  "skill": "seo-mode",
+  "auditedAt": "2026-12-17",
+  "auditor": "ak:skill-creator audit",
+  "skillMdSha256": "20c8f9cd597c9222d2e00ddfdd0501345ad952718062f4b25cddfd98f0f7f655",
+  "result": "pass",
+  "checks": [
+    {
+      "id": "structure",
+      "name": "Structure and frontmatter",
+      "result": "pass",
+      "detail": "quick_validate.py: valid name, description and layout. skill_standard_report.py: 0 errors, 0 warnings. 69 files (SKILL.md, worker.md, README, LICENSE, 21 playbooks, principles, references, 10 scripts with tests). No symlinks."
+    },
+    {
+      "id": "prompt-lint",
+      "name": "Prompt lint and routing",
+      "result": "pass",
+      "detail": "lint_cruft.py --routing across 51 files after a 29% prose cut: 0 high, 1 medium, 0 low. The medium hit is the 90-word limit on outreach emails, a deliberate format rule."
+    },
+    {
+      "id": "executable-code",
+      "name": "Executable code",
+      "result": "pass",
+      "detail": "Ten Python 3 scripts, standard library only, 151 unit tests pass. No subprocess, eval or shell calls, no install hooks. Every file the scripts write lives in the per-site data folder ~/.seo-mode/<domain>/ ($SEO_DATA), never in the site repo: appends to the spend ledger and outcomes TSV (an old outcomes header is rewritten in place once), the backlog TSV that opportunities.py rewrites while keeping every row and its status, and the sitemap snapshot that sitemap_diff.py replaces. Nothing is deleted."
+    },
+    {
+      "id": "secrets",
+      "name": "Secrets and private data",
+      "result": "pass",
+      "detail": "No tokens, keys, private paths or personal data. Examples use example.com and test hosts. The entity playbook keeps the signup email out of files, and the user types every password, code and CAPTCHA."
+    },
+    {
+      "id": "network",
+      "name": "Network and data exfiltration",
+      "result": "pass",
+      "detail": "link_graph.py, image_audit.py, verify_redirects.py and sitemap_diff.py send GET or HEAD requests to URLs the user passes, with a fixed User-Agent and no auth headers or request body. sitemap_diff.py also follows child sitemaps listed in a sitemap index, at most 3 levels, and stops at 100 MB per response. Paid connector calls (OpenSEO, treg, Monid) are quoted against a run budget before they run. references/google-policies.md forbids scripted queries to Google. Links are public Google, Ahrefs, HubSpot, Backlinko, schema.org and signup pages."
+    },
+    {
+      "id": "instruction-safety",
+      "name": "Instruction safety",
+      "result": "pass",
+      "detail": "No instruction overrides or hidden characters. The skill loads only by name. It pauses for spend past the budget, recurring billing, anything sent to a person, account creation, deploys, deleting pages, and redirects or noindex on pages with traffic. It never types a password."
+    },
+    {
+      "id": "dependencies",
+      "name": "Dependencies",
+      "result": "pass",
+      "detail": "Python 3 standard library. The OpenSEO, treg and Monid connectors are optional; without them the gate marks the missing rows UNKNOWN."
+    }
+  ]
+}

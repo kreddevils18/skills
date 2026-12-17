@@ -1,0 +1,12 @@
+### Improve
+
+**You own the change to seo-mode and the evidence for it.** Every change waits for the user's approval.
+
+1. Name the input before touching a file. The outcomes table goes to step 2. A user correction goes to `playbooks/correct.md`, and its mistake class becomes a check in `scripts/` or a rule at the highest level that works. A long run goes to `playbooks/reflect.md`. Grown prose goes to `playbooks/no-prose.md` over the seo-mode folder. One site's approval history goes to step 5.
+2. Run `outcomes.py observe` for every shipped keyword past 8 weeks, then `python3 <seo-mode>/scripts/outcomes.py calibrate` with `SEO_DATA` set to the site's folder. A gate threshold changes only with 10 or more observed rows of its own profile. With fewer, report the table and count, change nothing, and say when to look again. `calibrate` reports each `--profile` apart. Read each by gate verdict and KD bucket: PASS rows that rarely reach the top 10 mean the threshold is too loose; UNKNOWN or FAIL rows that often reach it mean too tight. Label each number measured or estimated with window and market (**explain-the-number**), and name what else could explain a miss.
+3. Propose the change as a PR to the defaults in `scripts/gate.py` (`--max-kd`, `--max-authority`, `--min-weak`, `--min-volume`), with the table in the PR's `Why`. Name the profile (`default`, `striking`, `gap` or `bofu`). Move one threshold of one profile at a time and update the case in `scripts/tests/test_scripts.py` that pins it. Show diff and table, and wait for approval.
+4. Edit a local copy, never one under `~/.claude/plugins/cache/`. Run `cd <seo-mode> && python3 -m unittest discover -s scripts/tests` and `python3 <seo-mode>/scripts/lint_prose.py` on each prose file touched. Ship through `playbooks/ship.md`. Never push without approval.
+5. For approval history, list the agent's PRs on the site (`gh pr list --author @me --state all`) by kind of change and mark each merged as written, edited, closed or reverted. Propose that a kind stop pausing after 20 in a row merged as written. Every edit or rejection also goes through `playbooks/correct.md`. Record an approved change in the site memory and wait for the user's yes.
+6. Log the change and evidence in the site memory's research log.
+
+**Reply:** the input, the evidence (outcomes table with count, the correction, or the findings), each change with destination and status (approved, waiting, rejected), and the check that proves it.
