@@ -1,0 +1,51 @@
+{
+  "skill": "seo-mode",
+  "auditedAt": "2026-12-17",
+  "auditor": "ak:skill-creator audit",
+  "skillMdSha256": "a5574b5664a5cd3694d936b11447ea5075f90c461ef4f118fc5a5be020970417",
+  "result": "pass",
+  "checks": [
+    {
+      "id": "structure",
+      "name": "Structure and frontmatter",
+      "result": "pass",
+      "detail": "quick_validate.py: valid name, description and layout. skill_standard_report.py: 0 errors, 0 warnings. package_skill.py: ZIP of 62 files (SKILL.md, worker.md, README, LICENSE, playbooks, principles, references, scripts); the extracted copy validates. No symlinks."
+    },
+    {
+      "id": "prompt-lint",
+      "name": "Prompt lint and routing",
+      "result": "pass",
+      "detail": "lint_cruft.py --routing across 48 files: 2 high, 1 medium, 0 low. Both high hits are the heading rule \"never skip a level\" (H2 then H3, no jump to H4), not threat language. The medium hit is the 90-word limit on outreach emails, a deliberate format rule."
+    },
+    {
+      "id": "executable-code",
+      "name": "Executable code",
+      "result": "pass",
+      "detail": "Eight Python 3 scripts, standard library only, 69 unit tests pass. No subprocess, eval or shell calls, no install hooks. File writes are appends to the spend ledger and outcomes TSV in the working folder. Nothing is deleted."
+    },
+    {
+      "id": "secrets",
+      "name": "Secrets and private data",
+      "result": "pass",
+      "detail": "No tokens, keys, private paths or personal data. Examples use example.com and test hosts. The entity playbook keeps the signup email out of files, and the user types every password, code and CAPTCHA."
+    },
+    {
+      "id": "network",
+      "name": "Network and data exfiltration",
+      "result": "pass",
+      "detail": "link_graph.py, image_audit.py and verify_redirects.py send GET or HEAD requests only to URLs the user passes, with a fixed User-Agent and no auth headers or request body. Paid connector calls (OpenSEO, treg, Monid) are quoted against a run budget before they run. Links are public Google, Ahrefs, schema.org and signup pages."
+    },
+    {
+      "id": "instruction-safety",
+      "name": "Instruction safety",
+      "result": "pass",
+      "detail": "No instruction overrides or hidden characters. The skill loads only by name. It pauses for spend past the budget, recurring billing, anything sent to a person, account creation, deploys, deleting pages, and redirects or noindex on pages with traffic. It never types a password."
+    },
+    {
+      "id": "dependencies",
+      "name": "Dependencies",
+      "result": "pass",
+      "detail": "Python 3 standard library. The OpenSEO, treg and Monid connectors are optional; without them the gate marks the missing rows UNKNOWN."
+    }
+  ]
+}
