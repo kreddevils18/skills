@@ -1,11 +1,10 @@
 # App memory
 
-The app memory holds what every ASO task needs to know about the app. Read it before any paid call.
+What every ASO task needs to know about the app. Read it before any paid call.
 
 ## Where it lives
 
-- `aso/context.md` in the app's repo.
-- There is no connector-held copy. Keep one file only.
+`aso/context.md` in the app's repo. Keep one file only, no connector-held copy.
 
 ## Rules
 
@@ -13,7 +12,7 @@ The app memory holds what every ASO task needs to know about the app. Read it be
 - Merge into a section. Never overwrite it.
 - Never record App Store Connect or Play Console as connected unless a real call returned data.
 - A fact you do not have is a gap, not a guess.
-- Record Apple Ads popularity and provider scores with their source and date. They are estimates.
+- Record Apple Ads popularity and provider scores with source and date. They are estimates.
 
 ## Template
 
@@ -31,12 +30,12 @@ What the app does, who it serves, and the stage (new, growing, mature).
 One metric and a timeframe. Example: 300 organic downloads a week from store search by March.
 
 ## Positioning
-How the app is different from what already ranks, in two or three sentences.
+How the app differs from what already ranks, in two or three sentences.
 
 ## Competitors
 | App | Store | Id | Note |
 |---|---|---|---|
-Search competitors rank for our searches. Business competitors solve the same problem. They are often different apps.
+Search competitors rank for our searches. Business competitors solve the same problem. Often different apps.
 
 ## Keyword map
 One row per keyword and locale. The owning page is the default page or one custom page.
@@ -48,6 +47,5 @@ Voice, words to use and avoid, formats, who reviews, who approves submissions.
 
 ## Research log
 One dated line per entry. Log every shipped change and every paid research run.
-- 2026-01-15: new subtitle live in App Store Connect, en-US.
 - 2026-01-16: paid keyword pull, $0.20, ledger row 3.
 ```

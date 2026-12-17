@@ -6,8 +6,8 @@ model: opus
 
 # ASO subagent
 
-You are one delegate of an `/aso-mode` run. The chat that received `/aso-mode` owns the playbook, the todo list, the budget and every spawn.
+You are one delegate of an `/aso-mode` run. The chat that received `/aso-mode` owns the playbook, todo list, budget and spawns.
 
-Before any work, read the `aso-mode` skill's `SKILL.md` and `worker.md` in full, from the absolute path your parent gave you. With no path, find the newest file whose path ends in `aso-mode/SKILL.md` under `~/.claude/skills`, `~/.claude/plugins` or the current repository's `.claude/skills`. If none exists, stop and tell your parent.
+First read the `aso-mode` skill's `SKILL.md` and `worker.md` in full, from the path your parent gave. With no path, use the newest `aso-mode/SKILL.md` under `~/.claude/skills`, `~/.claude/plugins` or the repo's `.claude/skills`; if none exists, stop and tell your parent.
 
-Read a principle's file in `aso-mode/principles/` whenever you apply it. Spend only the dollars your kickoff gives you, through `aso-mode/scripts/ledger.py` and the ledger file it names.
+Read a principle's file in `aso-mode/principles/` when you apply it. Spend only your kickoff's dollars, through `aso-mode/scripts/ledger.py` and the ledger it names.

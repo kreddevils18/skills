@@ -1,30 +1,15 @@
 ### No prose
 
-**You own what stays as prose.** Audit unstructured agent-facing text in scope, replace enforceable rules with executable code, types, lints, or tests, and keep only prose that proves its value under blinded ablation.
+**You own what stays as prose.** Prose stays only if checks cannot replace it and blinded ablation proves its value. Scope: the aso-mode folder, or what the caller names.
 
-Scope defaults to the aso-mode folder, or to the directories and files the caller names.
+1. **Inventory and classify.** List every agent-facing prose file in scope, in an app repo including `AGENTS.md`, `CLAUDE.md`, `.claude/rules/**`, `.claude/skills/**` and spec docs. Record byte sizes. Classify each claim: restates code, mechanically enforceable, or irreducible judgment.
+2. **Enforce first, delete dead prose**, per `principles/encode-lessons-in-structure.md`.
+   - Delete claims that restate code, types, scripts, or rules a linter or compiler enforces. Convert mechanically enforceable claims into types, lints whose errors name the replacement, or tests (`scripts/` for aso-mode). Verify each check fails on a real violation, then delete the replaced prose. Never leave duplicates beside the check.
+   - Never delete an operational, runtime or security rule until real enforcing code passes verification.
+   - Keep always-on root files to what checks cannot catch. Put task-specific judgment in on-demand skills or path-scoped rules.
 
-1. **Inventory and classify.** List every unstructured agent-facing file in scope: in the aso-mode folder that is `SKILL.md`, `worker.md`, the playbooks, the principles and the references. When the caller names an app repo, also `AGENTS.md`, `CLAUDE.md`, `.claude/rules/**`, and `.claude/skills/**`, plus architecture or spec docs. For multi-file audits, record each file's byte size and total bytes before and after edits. Classify each individual claim, not just whole files, into restates code or types, mechanically enforceable, or irreducible judgment call.
-2. **Enforce first and delete dead prose.** Apply `principles/encode-lessons-in-structure.md` before ablating any prose.
-   1. Delete claims that restate code, types, package scripts, or rules an existing linter or compiler check already enforces.
-   2. Convert remaining mechanically enforceable claims in scope into types, typed APIs, lints whose error messages name the replacement, or tests. In the aso-mode folder these live in `scripts/`. Verify each new check fails on a real violation, then delete the replaced prose completely. Never leave duplicate prose beside the check.
-   3. Never delete an operational, runtime, or security rule based on a speculative sketch for code you did not inspect or edit. Keep operational, risk, and policy guardrails until real enforcing code exists and passes verification.
-   4. Shrink always-on root files such as `AGENTS.md` and `CLAUDE.md` to concise survivors that checks cannot catch. Keep task-specific judgment calls in on-demand skills or path-scoped rules instead of moving them into always-on root files.
+   If nothing survives, or only short guardrails in one file, stop and reply. An audit-only request ends with a pointer to step 3.
+3. **Run a blinded ablation on surviving prose** per `playbooks/eval.md`. Pick 1 or 2 real tasks with an objective rubric and probe tests. Pre-register the prune rule: drop the larger text set unless its median beats the smaller by at least 2 points with no probe regressions. Run 3 fresh replicates per condition on clean commits differing only in the text under test: A, full current instructions and skills; B, domain-only instructions; C, minimal root instructions, zero skills, zero extra docs. Audit raw transcripts for files opened and cross-condition reads. Grade blinded diffs and built artifacts (branch names, SHAs, agent notes stripped) with probe tests plus a judge from another vendor, pairwise order counterbalanced.
+4. **Report, prune, encode failures.** Report the A, B, C scorecard: medians, spreads, probe pass rates, byte sizes. List docs never opened, leaks, blinding defects, and where extra text helped or hurt. Delete every doc, rule or skill that fails the rule. Never keep prose that missed the bar. Turn each recurring failure into a test, type or lint, not prose.
 
-   If zero prose survives step 2, or if you are reviewing a single short file whose only survivors are concise unencodable operational or policy guardrails, stop here and reply concisely without adding an ablation section or byte-count ceremony. When the caller only asked for an audit and pruned files across multiple docs, close with a brief next-step pointer to step 3 for the surviving prose instead of padding the reply with an unrun plan.
-3. **Run a blinded ablation eval on surviving prose.** Follow `playbooks/eval.md` for blinding and grading hygiene whenever surviving prose remains to justify.
-   1. Pick 1 or 2 representative real tasks from the repository, each with an objective rubric and automated stress or probe tests.
-   2. Pre-register the prune rule before running any arm. For example, drop the larger text set unless its median beats the smaller set by at least 2 points with no probe regressions.
-   3. Run 3 fresh isolated replicates per condition on clean commits that differ only in the text under test:
-      - Condition A has the full current instructions and skills.
-      - Condition B has domain-only instructions.
-      - Condition C has minimal root instructions only, with zero skills and zero extra docs.
-   4. Audit every run's raw transcript for actual file opens and leaks. Distinguish files the agent actually opened from files merely sitting in the system prompt, and flag any cross-condition read of git history, sibling branches, or other runs.
-   5. Grade blinded diffs and built artifacts only. Strip branch names, commit SHAs, and agent notes before grading. Score with automated probe tests plus a separate judge model from another vendor, counterbalancing order for pairwise comparisons.
-4. **Report, prune by the rule, and encode failures.**
-   1. Report the scorecard across Conditions A, B, and C with medians, replicate spreads, probe pass rates, and byte sizes before and after.
-   2. List every doc and skill that was never opened, every leak or blinding defect found in transcripts or artifacts, and every case where extra text helped or hurt.
-   3. Delete every doc, rule, or skill that fails the pre-registered prune rule. Never rationalize keeping prose that missed the bar.
-   4. Convert every recurring failure mode seen across replicates into a test, type, or lint instead of adding new prose.
-
-**Reply:** what was deleted, what became a check, what survived and why, and the scorecard when step 3 ran.
+**Reply:** what was deleted, what became a check, what survived and why, and the scorecard if step 3 ran.

@@ -60,6 +60,8 @@ Results live in [`audits/`](audits), one JSON file per skill. Each records the S
 
 | Skill | Result | Audited |
 | --- | --- | --- |
+| aso-mode | Pass, 7 of 7 checks | 2026-12-17 |
+| seo-mode | Pass, 7 of 7 checks | 2026-12-17 |
 
 ## Layout
 
