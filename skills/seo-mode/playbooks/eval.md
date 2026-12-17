@@ -1,25 +1,23 @@
 ### Eval
 
-**You own the experiment design. Plan, blind, run, synthesize.** Scale the design to the change: skip full evals for mechanical fixes, and use only the controls that can change the merge decision.
+**You own the experiment design.** Scale it to the change: skip full evals for mechanical fixes, and use only controls that can change the merge decision.
 
-**Non-negotiables for blinding:**
+**Blinding:**
 
-- No `eval`, `test`, `judge`, `experiment`, `rubric`, `score`, `compare`, `benchmark`, `candidate`, or `arena` in any directory, file, or prompt the candidate sees.
-- The candidate prompt looks like an organic user request. State the goal, not the meta.
-- No chain-eliciting cues. Don't ask the candidate to list which skills, principles, or files they applied. Ask for design notes generally and grade chain-following from code shape, not self-report.
-- Sanitize directory and slug names. Use project-shaped names a user might pick.
-- Don't tell the candidate other candidates exist.
-- The judge can know it's judging but sees outputs by sanitized label only, never by model name.
-- Comparing two variants: one judge scores both sets in a single pass on one scale, blind to which set each output came from. For pairwise judging, swap A/B order across two passes (count order flips as ties) to cancel position bias, and check whether winners are simply longer (verbosity bias).
+- No `eval`, `test`, `judge`, `experiment`, `rubric`, `score`, `compare`, `benchmark`, `candidate` or `arena` in any directory, file or prompt the candidate sees. Use project-shaped names.
+- The candidate prompt reads as an organic user request: the goal, not the meta. Never mention other candidates.
+- Never ask which skills, principles or files it applied. Grade chain-following from code shape.
+- The judge sees outputs by sanitized label, never model name.
+- Comparing two variants: one judge scores both sets in one pass on one scale, blind to the set. Pairwise: swap A/B order across two passes (flips count as ties) and check whether winners are simply longer.
 
 **Steps:**
 
-1. **Frame and preregister.** Freeze the variants, tasks, grading checks, exclusion rule, and promote threshold before running. Pair the variant against an unmodified control arm on identical `(task, model)` cells. Add a negative-control task when the edit could over-trigger or bloat unrelated work. For multi-part edits, run an ablation (minimal subset or leave-one-out) so dead clauses do not ride along. Define deterministic behavioral checks first; write a 3-6 criterion rubric only for subjective dimensions a judge must score, and hold both back from candidates.
-2. **Set up sanitized environments.** Per-candidate working dir with the variant in place. Plant any context an organic task would have: a project skeleton, the skills the candidate would naturally read.
-3. **Author organic prompts.** Use what a user would type. No leakage of what's being measured. Pilot baseline once to rule out ceiling or floor effects before scaling up.
-4. **Spawn N parallel candidates** on different models. Spawn all N agents in one message, each with the task, its own output path, and instructions to produce the artifact and a short rationale naming the alternatives it considered and what it rejected. Each works in its own sanitized dir with the same prompt per `(task, model)` cell. If a candidate produces no output, proceed with N-1 and note the dropout. Run `k >= 2` independent trials per cell when stochastic variance could flip the verdict (report spread or `pass^k`, and call gaps inside noise inconclusive). Pick each subagent's reasoning level for the job, per the Subagents section of `SKILL.md`. An agent that only dispatches, polls, or packs results runs on `opus medium`.
-5. **Grade deterministically first, then spawn one blinded judge** on a different model than the candidates and from a vendor other than yours when the session has one (skip the judge when deterministic checks decide the outcome). The judge is readonly: an `Explore` agent told not to edit files. Judge sees outputs by sanitized label and the subjective rubric only. Never a model name.
-6. **Verify manipulation adherence and zero contamination from transcripts, not self-report.** Read each candidate's local transcript at `~/.claude/projects/<slug>/<session>.jsonl`, where the slug is the workspace path with each `/` and `.` changed to `-`. A session's `<session>/subagents/` folder holds its subagent transcripts. Do not glob across `~/.claude/projects/*/`. That crosses workspace boundaries and reads private chats from unrelated projects. Confirm treatment opened the variant and control never read sibling variants, git history, or other runs. Grade chain-following from the files really read plus output shape, never self-report. When dropouts or non-adherence occur, report intention-to-treat totals over all assigned runs before any per-protocol slice.
-7. **Read every candidate output yourself** end to end. Compare to the judge's verdict. Disagreement means a model is biased or the rubric is ambiguous. When output quality is human-read prose or judgment, include blinded baseline-vs-variant pairs so the operator can judge quality directly. Synthesize.
+1. **Preregister.** Freeze variants, tasks, checks, exclusion rule and promote threshold. Pair the variant with an unmodified control on identical `(task, model)` cells. Add a negative-control task when the edit could over-trigger or bloat unrelated work. Ablate multi-part edits (minimal subset or leave-one-out). Write deterministic checks first, and a 3-6 criterion rubric only for subjective dimensions. Hold both back from candidates.
+2. **Sanitized environments.** One working dir per candidate with the variant in place and the context an organic task would have.
+3. **Organic prompts.** Pilot the baseline once to rule out ceiling or floor effects.
+4. **Spawn N candidates** on different models in one message, each with the task, its own output path, and instructions to produce the artifact and a short rationale naming alternatives rejected. If one produces nothing, proceed with N-1 and note it. Run `k >= 2` trials per cell when variance could flip the verdict, report spread or `pass^k`, and call gaps inside noise inconclusive. Set reasoning levels per the Subagents section of `SKILL.md`. An agent that only dispatches, polls or packs runs on `opus medium`.
+5. **Grade deterministically first**, then spawn one blinded judge on a different model than the candidates, from another vendor when available. Skip it when deterministic checks decide. The judge is a readonly `Explore` agent that sees outputs by sanitized label and the subjective rubric only.
+6. **Check adherence and contamination from transcripts.** Read each candidate's transcript at `~/.claude/projects/<slug>/<session>.jsonl` (slug is the workspace path with each `/` and `.` changed to `-`; subagent transcripts are in `<session>/subagents/`). Never glob `~/.claude/projects/*/`. Confirm treatment opened the variant and control never read sibling variants, git history or other runs. With dropouts or non-adherence, report intention-to-treat totals over all assigned runs before any per-protocol slice.
+7. **Read every output yourself**, compare to the judge, and synthesize. Disagreement means a biased model or an ambiguous rubric. For prose or judgment, include blinded baseline-vs-variant pairs.
 
-**Reply:** variant under test, checks and rubric, per-candidate notes, judge's verdict (if run), blinded pairs (when prose or judgment matters), your synthesis, and a recommendation for whether to promote, trim, or reject the variant.
+**Reply:** variant, checks and rubric, per-candidate notes, judge's verdict (if run), blinded pairs (when prose or judgment matters), synthesis, and whether to promote, trim or reject.

@@ -1,28 +1,28 @@
 ### Setup
 
-**You own the configuration the user confirms.** Write `~/.claude/rules/seo-mode-models.md`, a rule that sets seo-mode's model per role. Claude Code loads every file in `~/.claude/rules` when a session starts. The same run checks which data connectors are present and whether the site has a memory.
+**You own the configuration the user confirms.** Write `~/.claude/rules/seo-mode-models.md`, which sets the model per role for new sessions. Also check which data connectors are present and whether the site has a memory.
 
-1. **Detect available models.** Enumerate the `model` values the `Agent` tool accepts in this session (`opus`, `sonnet`, `haiku`, `fable`) and the `effort` values it accepts (`low`, `medium`, `high`, `xhigh`). That is the dependable source. If you cannot detect any, ask the user which they have access to. Never write a real alias or effort you have not confirmed is available. `inherit-parent` is always valid even though it is not a detected alias.
+1. **Detect models.** List the `model` values (`opus`, `sonnet`, `haiku`, `fable`) and `effort` values (`low`, `medium`, `high`, `xhigh`) the `Agent` tool accepts here. If none can be detected, ask the user. Never write an alias or effort not confirmed available. `inherit-parent` is always valid.
 
-2. **Load current state.** The default role-to-model mapping is the rule shape shown in step 5. If `~/.claude/rules/seo-mode-models.md` already exists, read it and treat its `# budget` line, its `# spend` line and its role values as the current choices. Otherwise start from those defaults. A line whose role is not in step 5 is from a retired role. Drop it and tell the user.
+2. **Load current state.** If the rule file exists, read its `# budget`, `# spend` and role values as the current choices; else start from the step 5 defaults. Drop any line whose role is not in step 5 and tell the user.
 
-3. **Budget, map, and confirm.**
+3. **Budget, map, confirm.**
 
-   **(a) Ask for a budget.** Prefer AskUserQuestion over free text, and plain text when the session has no such tool. Offer these three options with these exact labels, and name the current budget when the rule records one. With no rule, say that `medium` matches the skill defaults.
+   **(a) Budget.** Ask (AskUserQuestion, else plain text) with exactly these labels, naming the current budget, or saying `medium` matches the skill defaults when there is no rule:
 
    - `large (xhigh reasoning)`
    - `medium (high reasoning)`
    - `small (medium reasoning)`
 
-   **(b) Apply it.** Build the working table from the skill defaults, which sit at `medium`, and on a re-run keep any role you changed by alias, list, or `inherit-parent`. Each role has a target effort, which is its default's effort moved by the budget. `medium` keeps it, `large` raises it one step, and `small` lowers it one step, on the ladder `xhigh` > `high` > `medium` > `low`. No role runs above `xhigh`, and a target at the bottom of the ladder stays there. Set the effort token of every real entry in the role, list entries included, to the role's target. The effort token is the last token. If the result is not a detected effort, use the highest detected effort at or below the target, else mark the role as needing a choice. An alias with no effort token, such as `scout: haiku`, and `inherit-parent` do not change. So `large` turns `opus high` into `opus xhigh` and `small` turns it into `opus medium`.
+   **(b) Apply it.** Start from the defaults, which sit at `medium`; on a re-run keep roles the user changed by alias, list or `inherit-parent`. A role's target effort is its default's moved by the budget on the ladder `xhigh` > `high` > `medium` > `low`: `medium` keeps it, `large` raises one step, `small` lowers one, capped at `xhigh`, floored at `low`. Set the last token of every real entry, list entries included, to the target. If the target is not a detected effort, use the highest detected one below it, else mark the role as needing a choice. Aliases with no effort token (`scout: haiku`) and `inherit-parent` do not change. So `large` turns `opus high` into `opus xhigh`.
 
-   **(c) Ask for the research spend.** The per-run budget for paid data calls, in USD. Name the current `# spend` value, or `1.00` when there is none. Accept a positive number.
+   **(c) Research spend.** Ask for the per-run USD budget for paid data calls, naming the current `# spend` or `1.00`. Accept a positive number.
 
-   **(d) Show the roles and confirm.** Show every role with its value. A real alias not in the detected set needs a choice. Also list each line step 2 dropped. Ask whether to accept as-is or change specific roles, offering the detected aliases at `xhigh` or below plus `inherit-parent` (it means: this role runs on the parent chat model) as the options. For a list value, one subagent runs per entry, `inherit-parent` entries included, so the list length sets the count. `swarm workers` is the default model for every worker unless a comparison assigns another model per arm.
+   **(d) Confirm.** Show every role with its value, roles needing a choice, and lines step 2 dropped. Ask to accept or change, offering detected aliases at `xhigh` or below plus `inherit-parent` (the parent chat model). A list value runs one subagent per entry, `inherit-parent` included. `swarm workers` is the default model for every worker unless a comparison assigns another per arm.
 
-4. **Validate.** Every real alias written must be in the detected set, and every effort at `xhigh` or below. `inherit-parent` always passes. `# spend` must be a positive number. If a chosen alias is not available, stop and ask again.
+4. **Validate.** Every alias written is detected, every effort `xhigh` or below, `# spend` positive. If a chosen alias is unavailable, ask again.
 
-5. **Write the rule.** Write `~/.claude/rules/seo-mode-models.md` with no frontmatter, then the comment lines, the `# budget` line with the chosen label and the effort that label names, the `# spend` line, and one line per role. Overwrite the whole file so re-runs stay idempotent. Never put the role lines in `CLAUDE.md`. Shape:
+5. **Write the rule.** Overwrite the whole file, no frontmatter. Never put role lines in `CLAUDE.md`.
 
    ```
    # seo-mode model configuration. One line per role. Delete a line to fall back to the skill default.
@@ -35,20 +35,20 @@
    swarm workers: sonnet high
    ```
 
-   `scout` runs read-only work that collects facts (data pulls with named tools, inputs and a spend cap) and decides nothing. `judgment` runs keyword decisions, page plans, audits and writing. `builder` runs code changes in the site repo. `swarm workers` is the model for each worker in a fan-out.
+   `scout` collects facts read-only and decides nothing. `judgment` runs keyword decisions, page plans, audits and writing. `builder` runs code changes. `swarm workers` is the model for each worker in a fan-out.
 
-6. **Spend.** `scripts/ledger.py` reads the `# spend` line of this rule when `SEO_BUDGET_USD` is unset. An exported `SEO_BUDGET_USD` or a `--budget` flag overrides it for one shell or one call.
+6. **Spend.** `scripts/ledger.py` reads `# spend` when `SEO_BUDGET_USD` is unset. An exported `SEO_BUDGET_USD` or `--budget` overrides it.
 
-7. **Check the connectors.** Look in this session for three connectors and report which are present and which are missing:
+7. **Check connectors.** Report which are present:
 
-   - OpenSEO: tools named `openseo_*`, directly or through a server whose `everyapp_search_tools` lists them.
+   - OpenSEO: tools named `openseo_*`, directly or listed by `everyapp_search_tools`.
    - treg: a server whose instructions name treg, with `catalog_search` and `call`.
    - Monid: tools named `monid_*`.
 
-   For each missing one, say in one line what it adds, from `references/tools.md`, and that seo-mode works without it, with its "Without a connector" column covering the gap. Propose installing it once. Never install a connector or create an account without a clear yes from the user, and leave sign-in and payment to them. On no, move on without pushing.
+   For each missing one, say in one line what it adds (`references/tools.md`) and that seo-mode works without it. Propose installing it once. Install nothing and create no account without a clear yes; sign-in and payment are the user's.
 
-8. **Check the site memory.** Site memory is the OpenSEO project context when OpenSEO is present, else `seo/context.md` in the site repo. If OpenSEO is present, call `openseo_list_projects` and look for the site. If the site has no OpenSEO project and the repo has no `seo/context.md`, offer once: "want a site memory file, so every run starts from the goals, competitors, key pages and research log instead of asking again? I can create `seo/context.md` from `references/context.md`." On yes, copy `<seo-mode>/references/context.md` to `seo/context.md` in the site repo and fill in what you can read from the site and the repo. Leave the rest marked unknown. On no, move on without pushing.
+8. **Check site memory.** With OpenSEO present, call `openseo_list_projects` for the site. With no OpenSEO project and no `seo/context.md`, offer once to create `seo/context.md` from `references/context.md`. On yes, copy it into the site repo, fill in what the site and repo show, and mark the rest unknown.
 
-9. **Confirm.** Tell the user the rule was written and that it applies to new sessions. Re-running this playbook updates it.
+9. **Confirm.** The rule applies to new sessions; re-running this playbook updates it.
 
-**Reply:** the roles as written, the budget and spend, the connectors present and missing, whether site memory exists, and what the user still has to do.
+**Reply:** roles as written, budget and spend, connectors present and missing, whether site memory exists, and what the user still has to do.

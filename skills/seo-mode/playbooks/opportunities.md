@@ -1,17 +1,17 @@
 ### Opportunities
 
-**You own the backlog and the proposal.** Output: a ranked list of pages worth building or refreshing, the top 3 proposed, and `seo/backlog.tsv` up to date. Nothing is built without the user's pick.
+**You own the backlog and the proposal.** Output: a ranked list, the top 3 proposed, `seo/backlog.tsv` current. Nothing is built without the user's pick.
 
-1. Read the site memory and `seo/backlog.tsv`. Keep each row's status (proposed, accepted, building, shipped or rejected). A rejected row returns only when its inputs changed. Read `seo/competitors/` for the competitors' last sitemap snapshots.
-2. Collect ideas from each source in `references/page-types.md`. Free sources go first: Search Console, analytics site search, the changelog, People Also Ask, communities, and `python3 <seo-mode>/scripts/sitemap_diff.py diff <sitemap> --store seo/competitors/<host>.txt` (run `snapshot` first for a new competitor). Quote paid sources through the ledger before each call (**price-before-you-pull**). Scout agents do the collecting and save raw output to files.
-3. Turn each idea into seeds with the query patterns for its page type in `references/page-types.md`. A source such as a competitor sitemap diff gives a URL, so read its page and write the keyword it targets. Keep the idea's `source` and `page_type` on every seed.
-4. Run steps 6 to 9 of `playbooks/keyword-research.md`: hydrate, cluster, gate. Pass `--profile` to `gate.py`: `striking` for queries the site ranks at positions 4 to 15, `gap` for competitor gaps, `bofu` for vs and alternatives pages, `default` for the rest (**demand-before-pages**). Lock each row's type from the live top 5 (**the-serp-is-the-spec**). A type the SERP does not show is dropped, not forced.
-5. Score business potential from 0 to 3 for each candidate, using the scale in `references/page-types.md`. Write a one-line reason beside each score. A 0 fails the row.
-6. Check each candidate against the sitemap and the key pages (**one-page-per-intent**). When a URL already owns the intent, set `owner_url` to it. The row becomes a refresh. With no owner, it is a new page.
-7. Write one JSON row per candidate: `head`, `page_type`, `source`, `verdict`, and when known `effort` (S, M or L), `traffic_potential`, `volume`, `business_potential`, `money`, `has_proof`, `owner_url` and `keywords`. Run `python3 <seo-mode>/scripts/opportunities.py rows.json --top 10 --backlog seo/backlog.tsv`. The score is demand (traffic potential, else volume), times win (PASS 1, UNKNOWN 0.3, FAIL 0), times (business potential + 1) / 4, times 1.5 for a money keyword, times 1.2 when proof is on hand, divided by effort (S 1, M 2, L 4). The script ranks the rows, merges duplicates, marks each "refresh <url>" or "new page", and writes the backlog. The weights are our rule, not sourced.
-8. Propose the top 3 to the user. Each has its page type, its cluster, its verdict, its effort, the proof on hand and the next playbook: `new-page` for a new page, `refresh` for a refresh, `content` when only words are missing. Set the status to proposed. When the user picks one, set it to accepted. Stop there.
-9. Log the run in the research log: date, sources read, spend, the top 3 and the rows rejected. Keep the raw files.
+1. Read the site memory and `seo/backlog.tsv` (proposed, accepted, building, shipped, rejected). A rejected row returns only when its inputs changed.
+2. Collect ideas from the sources in `references/page-types.md`, free first. Competitor sitemaps: `python3 <seo-mode>/scripts/sitemap_diff.py diff <sitemap> --store seo/competitors/<host>.txt` (`snapshot` first for a new one). Quote paid sources through the ledger (**price-before-you-pull**).
+3. Turn ideas into seeds with the query patterns for their page type. For a URL idea, write the keyword its page targets. Keep `source` and `page_type` on every seed.
+4. Run steps 6 to 9 of `playbooks/keyword-research.md`. `--profile`: `striking` for positions 4 to 15, `gap` for competitor gaps, `bofu` for vs and alternatives, else `default` (**demand-before-pages**). Lock each type from the live top 5 (**the-serp-is-the-spec**). A type the SERP does not show is dropped.
+5. Score business potential 0 to 3 (`references/page-types.md`) with a one-line reason. A 0 fails the row.
+6. Check the sitemap and key pages (**one-page-per-intent**). A URL that owns the intent is `owner_url` and the row is a refresh, else a new page.
+7. Write one JSON row per candidate: `head`, `page_type`, `source`, `verdict`, and when known `effort` (S, M, L), `traffic_potential`, `volume`, `business_potential`, `money`, `has_proof`, `owner_url`, `keywords`. Run `python3 <seo-mode>/scripts/opportunities.py rows.json --top 10 --backlog seo/backlog.tsv`. Score = demand (traffic potential, else volume) x win (PASS 1, UNKNOWN 0.3, FAIL 0) x (business potential + 1) / 4 x 1.5 for a money keyword x 1.2 with proof on hand / effort (S 1, M 2, L 4). Weights are our rule, not sourced.
+8. Propose the top 3 with next playbook (`new-page`, `refresh`, or `content` when only words are missing). Status proposed, accepted on the user's pick. Stop.
+9. Log date, sources, spend, the top 3 and rejected rows.
 
-Running `/seo-mode` with no task runs this playbook. The monthly report ends with it. Use **demand-before-pages**, **the-serp-is-the-spec**, **one-page-per-intent** and **price-before-you-pull**.
+`/seo-mode` with no task runs this playbook. The monthly report ends with it.
 
-**Reply:** the ranked table (top 10), the top 3 with their type, cluster, verdict, effort, proof and next playbook, what failed and why, the backlog counts by status, spend.
+**Reply:** top 10 table, top 3 with type, cluster, verdict, effort, proof and next playbook, failures, backlog counts, spend.

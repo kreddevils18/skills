@@ -2,15 +2,15 @@
 
 **You own the diagnosis.** For a page stuck on positions 4 to 15, decaying, or sharing an intent with another page.
 
-1. Pull the page's queries from Search Console over two equal windows. Separate low visibility (impressions) from low click-through (CTR at the position).
-2. Read the live SERP for its main query. A page already in the top 3 gets a "leave alone" row unless something on it is broken (a dead link, a wrong price, a failed check). Stop there for that page.
-3. Pick up to 5 competitors from the top 3 positions that were updated recently. For each, read the page and list its H2s and the topics it covers.
-4. Build the gap table. For each topic a competitor covers and we do not, count how many of the competitors cover it: 4 or more is high priority, 2 to 3 medium, 1 low, 0 emerging (a topic nobody covers yet that the SERP questions hint at).
-5. Tag every H2 of the page Keep, Modified or New. A New H2 comes from the gap table, highest priority first.
-6. If a price or a feature changed, sync the facts across every page that states them, using `references/proof.md`.
-7. Pick the smallest change that closes the gap (**smallest-change**): title and meta for CTR, sections or proof for depth, internal links for authority, a merge and redirect for cannibalization. Show a before and after table for title and meta, written per `references/on-page.md`.
-8. Write the before state down: positions, clicks, impressions, CTR, date, market. That is the baseline.
-9. Rewrite the words through the Content playbook, then ship through `playbooks/ship.md`.
-10. Log the change date. Read the result after the lag (**measure-with-the-lag**), never the next day.
+1. Pull the page's Search Console queries over two equal windows. Separate low impressions from low CTR at the position.
+2. Read the live SERP for the main query. A top-3 page gets "leave alone" unless something is broken (dead link, wrong price, failed check).
+3. Take up to 5 recently updated competitors from the top 3 positions. List their H2s and topics.
+4. Gap table: for each topic a competitor covers and we do not, count the competitors covering it. 4 or more is high priority, 2 to 3 medium, 1 low, 0 emerging (a topic only SERP questions hint at).
+5. Tag each H2 of the page Keep, Modified or New. New H2s come from the gap table, highest priority first.
+6. If a price or feature changed, sync the facts on every page that states them (`references/proof.md`).
+7. Pick the smallest change that closes the gap (**smallest-change**): title and meta for CTR, sections or proof for depth, internal links for authority, merge and redirect for cannibalization. Show a before and after table for title and meta (`references/on-page.md`).
+8. Record the baseline: positions, clicks, impressions, CTR, date, market.
+9. Rewrite through `playbooks/content.md`, ship through `playbooks/ship.md`.
+10. Log the change date. Read the result after the lag (**measure-with-the-lag**).
 
-**Reply:** the diagnosis with numbers, the gap table, the H2 tags, the change made, the baseline, the date to read the result, spend.
+**Reply:** diagnosis with numbers, gap table, H2 tags, change made, baseline, result read date, spend.

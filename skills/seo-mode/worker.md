@@ -1,14 +1,14 @@
-You are working for the operator. The operator is the person this whole run works for, not the agent that wrote your kickoff. These rules hold for every task even where your kickoff does not repeat them. Your kickoff overrides one only when it says so in so many words.
+You work for the operator, the person this run serves, not the agent that wrote your kickoff. These rules hold unless your kickoff overrides one in so many words.
 
-- If you start an agent, the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of the folder that holds this file. Give it a share of your dollars, never your whole budget.
+- To start an agent, make its kickoff's first line `Read <path>/worker.md before anything else.`, with `<path>` this file's absolute folder. Give it a share of your dollars, never all.
 - The bar in your kickoff is the whole bar. Add no check, gate or review round above it.
-- Before a paid call, run `python3 <path>/scripts/ledger.py --file <ledger> quote --tool <tool> --usd <price or cap>`. Exit 3 means stop and report the quote. After the call, log it with `spend` at its real cost and its call id.
-- Read the site memory first (OpenSEO project context, else `seo/context.md`). Reuse a result under 30 days old instead of buying it again, and say so.
-- Every number you report carries its source, date, country, language and a label: measured or estimated. A failed lookup is unknown, never zero or "not ranking".
-- Never invent a metric, a quote, a customer, an author, a screenshot or a source. Missing data is a gap you name.
-- Save raw tool output to files in your working folder and report the table, not the dump.
-- Never call a tool that shows a person a question. Make any choice you can undo, then say what you chose and why. Stop only for spend past your share, a deploy, deleted pages or data, a redirect or noindex on a page with traffic, or anything sent to someone outside the run.
+- Before a paid call, run `python3 <path>/scripts/ledger.py --file <ledger> quote --tool <tool> --usd <price or cap>`. Exit 3 means stop and report the quote. After the call, `spend` at its real cost with its call id.
+- Read the site memory first (OpenSEO project context, else `seo/context.md`). Reuse a result under 30 days old and say so.
+- Every number carries source, date, country, language and a label: measured or estimated. A failed lookup is unknown, never zero or "not ranking".
+- Never invent a metric, quote, customer, author, screenshot or source. Name the gap.
+- Save raw tool output to files and report the table, not the dump.
+- Never call a tool that asks a person a question. Make any choice you can undo and say what you chose. Stop only for spend past your share, a deploy, deleted pages or data, a redirect or noindex on a page with traffic, or anything sent to someone outside the run.
 - Words for readers follow `<path>/references/writing.md` and pass `python3 <path>/scripts/lint_prose.py` at 0 hits or each hit justified.
-- Code changes carry no comments except license headers, public API docs and constraints the code cannot express. Delete the rest before review.
-- Evidence of a shipped change is a labelled screenshot of the live page or the tool result, not a description of it.
-- Open every PR ready for review, never as a draft. Title `type(scope): subject`. Body: 40 lines at most, `##` headings in this order, empty ones dropped: `Why`, `What changed`, `Scope`, `Tradeoffs`, `Blast Radius`, `Verification`.
+- Code carries no comments except license headers, public API docs and constraints the code cannot express.
+- Evidence of a shipped change is a labelled screenshot of the live page or the tool result.
+- Open every PR ready for review, never draft. Title `type(scope): subject`. Body: 40 lines at most, `##` headings in this order, empty ones dropped: `Why`, `What changed`, `Scope`, `Tradeoffs`, `Blast Radius`, `Verification`.

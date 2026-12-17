@@ -2,7 +2,7 @@
   "skill": "seo-mode",
   "auditedAt": "2026-12-17",
   "auditor": "ak:skill-creator audit",
-  "skillMdSha256": "4c55f09522af84b68c67dda211f4c3d27a0e5c26d261f0f09a2c91087fb952f6",
+  "skillMdSha256": "57b7f60e3fd381c74a0ade0d3159740d0c02cffb08d35058c7adcf6f745a1fc7",
   "result": "pass",
   "checks": [
     {
@@ -15,7 +15,7 @@
       "id": "prompt-lint",
       "name": "Prompt lint and routing",
       "result": "pass",
-      "detail": "lint_cruft.py --routing across 51 files: 2 high, 1 medium, 0 low. Both high hits are the heading rule \"never skip a level\" (H2 then H3, no jump to H4), not threat language. The medium hit is the 90-word limit on outreach emails, a deliberate format rule."
+      "detail": "lint_cruft.py --routing across 51 files after a 29% prose cut: 2 high, 1 medium, 0 low. Both high hits are the heading rule \"never skip a level\" (H2 then H3, no jump to H4), not threat language. The medium hit is the 90-word limit on outreach emails, a deliberate format rule."
     },
     {
       "id": "executable-code",
