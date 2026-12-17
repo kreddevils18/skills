@@ -38,7 +38,7 @@ class Scoring(unittest.TestCase):
             row("money", volume=100, money=True, has_proof=True, business_potential=3),
         ])
         by_head = {r["head"]: r for r in data["ranked"]}
-        self.assertEqual([r["head"] for r in data["ranked"]], ["high", "hard", "money", "unsure", "low"])
+        self.assertEqual([r["head"] for r in data["ranked"]], ["high", "hard", "money", "low", "unsure"])
         self.assertAlmostEqual(by_head["high"]["score"], 1000 * 1 * 0.5 / 2)
         self.assertAlmostEqual(by_head["hard"]["score"], 1000 * 0.5 / 4)
         self.assertAlmostEqual(by_head["unsure"]["score"], 1000 * 0.3 * 0.5 / 2)
@@ -106,7 +106,7 @@ class Merging(unittest.TestCase):
         rows = [row("a", volume=100, keywords=["k1"]), row("b", volume=50, keywords=["k1"]), row("c", verdict="FAIL")]
         out = run(stdin=json.dumps(rows))
         self.assertEqual(out.returncode, 0, out.stderr)
-        self.assertIn("| rank | head | page_type | source | action | verdict | demand | bp | effort | score |", out.stdout)
+        self.assertIn("| rank | head | page_type | source | action | verdict | tier | demand | bp | effort | score |", out.stdout)
         self.assertIn("| 1 | a |", out.stdout)
         self.assertIn("| b |", out.stdout.splitlines()[4])
         self.assertEqual(out.stdout.strip().splitlines()[-1], "3 candidates, 1 ranked, 1 dropped, top: a")
@@ -168,7 +168,71 @@ class Backlog(unittest.TestCase):
         with open(self.path) as f:
             twice = f.read()
         self.assertEqual(once, twice)
-        self.assertNotIn("gone", once)
+        self.assertEqual({r["head"]: r["status"] for r in self.read()}, {"alpha": "proposed", "beta": "proposed", "gone": "dropped"})
+
+    def write_backlog(self, text):
+        os.makedirs(os.path.dirname(self.path), exist_ok=True)
+        with open(self.path, "w") as f:
+            f.write(text)
+
+    def test_fail_rows_are_written_as_dropped_with_the_reason(self):
+        data = [row("alpha", volume=100), row("gone", volume=900, verdict="FAIL", reasons=["kd 40 >= 20", "no business potential"])]
+        out = run("--backlog", self.path, stdin=json.dumps(data))
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn("1 dropped", out.stderr)
+        got = {r["head"]: r for r in self.read()}
+        self.assertEqual(got["gone"]["status"], "dropped")
+        self.assertEqual(got["gone"]["verdict"], "FAIL")
+        self.assertEqual(got["gone"]["notes"], "kd 40 >= 20; no business potential")
+        self.assertEqual(got["alpha"]["status"], "proposed")
+
+    def test_fail_without_a_reason_still_gets_a_note(self):
+        run("--backlog", self.path, stdin=json.dumps([row("gone", verdict="FAIL")]))
+        self.assertEqual(self.read()[0]["notes"], "gate verdict FAIL")
+
+    def test_dropped_row_stays_dropped_while_the_head_keeps_failing(self):
+        run("--backlog", self.path, stdin=json.dumps([row("gone", verdict="FAIL", reason="kd 40 >= 20")]))
+        run("--backlog", self.path, stdin=json.dumps([row("gone", verdict="FAIL", reason="volume 3 < 10")]))
+        got = self.read()
+        self.assertEqual(len(got), 1)
+        self.assertEqual((got[0]["status"], got[0]["notes"]), ("dropped", "kd 40 >= 20"))
+
+    def test_dropped_row_returns_as_proposed_when_the_head_passes_or_is_unknown(self):
+        for verdict in ("PASS", "UNKNOWN"):
+            with self.subTest(verdict=verdict):
+                run("--backlog", self.path, stdin=json.dumps([row("back", verdict="FAIL", reason="kd 40 >= 20")]))
+                run("--backlog", self.path, stdin=json.dumps([row("back", verdict=verdict, volume=200)]))
+                got = self.read()
+                self.assertEqual(len(got), 1)
+                self.assertEqual(got[0]["status"], "proposed")
+                self.assertEqual(got[0]["verdict"], verdict)
+                self.assertEqual(got[0]["demand"], "200")
+                self.assertEqual(got[0]["notes"], "was dropped: kd 40 >= 20")
+                run("--backlog", self.path, stdin=json.dumps([row("back", verdict=verdict, volume=200)]))
+                self.assertEqual(self.read()[0]["notes"], "was dropped: kd 40 >= 20")
+                os.unlink(self.path)
+
+    def test_a_status_set_by_hand_is_never_overwritten(self):
+        header = "\t".join(["head", "status", "page_type", "source", "action", "verdict", "demand", "demand_label", "bp", "effort", "score", "merged", "notes"])
+        def line(head, status, notes):
+            return "\t".join([head, status, "guide", "gap", "new page", "PASS", "10", "vol", "1", "M", "5", "", notes])
+        self.write_backlog("\n".join([header, line("built", "building", "mine"), line("shipped one", "shipped", ""), line("rejected one", "rejected", "no")]) + "\n")
+        data = [row("built", verdict="FAIL", reason="kd 40"), row("shipped one", verdict="FAIL", reason="kd 40"), row("rejected one", verdict="UNKNOWN", volume=50)]
+        self.assertEqual(run("--backlog", self.path, stdin=json.dumps(data)).returncode, 0)
+        got = {r["head"]: r for r in self.read()}
+        self.assertEqual((got["built"]["status"], got["built"]["notes"]), ("building", "mine"))
+        self.assertEqual(got["shipped one"]["status"], "shipped")
+        self.assertEqual((got["rejected one"]["status"], got["rejected one"]["notes"]), ("rejected", "no"))
+
+    def test_hand_written_dropped_status_is_accepted(self):
+        self.write_backlog("head\tstatus\nalpha\tdropped\n")
+        self.assertEqual(run("--backlog", self.path, stdin=json.dumps([row("alpha", verdict="FAIL")])).returncode, 0)
+        self.assertEqual(self.read()[0]["status"], "dropped")
+
+    def test_backlog_orders_pass_before_unknown_before_dropped(self):
+        data = [row("fail", verdict="FAIL", volume=9000), row("unknown", verdict="UNKNOWN", volume=9000), row("pass", volume=10)]
+        run("--backlog", self.path, stdin=json.dumps(data))
+        self.assertEqual([r["head"] for r in self.read()], ["pass", "unknown", "fail"])
 
     def test_bad_status_in_backlog_exits_2(self):
         os.makedirs(os.path.dirname(self.path))
@@ -176,6 +240,33 @@ class Backlog(unittest.TestCase):
             f.write("head\tstatus\nalpha\tmaybe\n")
         out = run("--backlog", self.path, stdin=json.dumps([row("alpha", volume=1)]))
         self.assertEqual(out.returncode, 2)
+
+
+class Tiers(unittest.TestCase):
+    def test_pass_ranks_above_unknown_whatever_the_score(self):
+        data = ranked([
+            row("big unknown", volume=100000, verdict="UNKNOWN"),
+            row("small pass", volume=20),
+            row("mid unknown", volume=5000, verdict="UNKNOWN"),
+            row("mid pass", volume=300),
+        ])
+        self.assertEqual([r["head"] for r in data["ranked"]], ["mid pass", "small pass", "big unknown", "mid unknown"])
+        self.assertEqual([r["tier"] for r in data["ranked"]], [1, 1, 2, 2])
+        self.assertEqual([r["rank"] for r in data["ranked"]], [1, 2, 3, 4])
+
+    def test_table_shows_the_tier(self):
+        out = run(stdin=json.dumps([row("a", volume=10, verdict="UNKNOWN"), row("b", volume=5)]))
+        lines = [l for l in out.stdout.splitlines() if l.startswith("| 1 |") or l.startswith("| 2 |")]
+        self.assertIn("| b | guide | gap | new page | PASS | 1 |", lines[0])
+        self.assertIn("| a | guide | gap | new page | UNKNOWN | 2 |", lines[1])
+
+    def test_a_pass_absorbs_an_unknown_duplicate_even_with_a_lower_score(self):
+        data = ranked([
+            row("pass head", volume=10, keywords=["k1"]),
+            row("unknown head", volume=9000, verdict="UNKNOWN", keywords=["k1"]),
+        ])
+        self.assertEqual([r["head"] for r in data["ranked"]], ["pass head"])
+        self.assertEqual(data["ranked"][0]["merged"], ["unknown head"])
 
 
 class BadInput(unittest.TestCase):

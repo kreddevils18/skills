@@ -76,6 +76,44 @@ class Cluster(unittest.TestCase):
         ]
         self.assertEqual(clusters(rows), {"a": ["a", "b"]})
 
+    def test_youtube_watch_urls_with_different_ids_stay_distinct(self):
+        a = ["https://www.youtube.com/watch?v=A", "https://example.com/x", "https://example.com/y"]
+        b = ["https://www.youtube.com/watch?v=B", "https://example.com/x", "https://example.com/y"]
+        rows = [kw("a", 100, a), kw("b", 90, b)]
+        self.assertEqual(len(clusters(rows, "--join", "3", "--same-type-join", "3")), 2)
+        same = [kw("a", 100, a), kw("b", 90, ["https://youtube.com/watch?v=A&t=30s&utm_source=x", "https://example.com/x/", "https://example.com/y"])]
+        self.assertEqual(len(clusters(same, "--join", "3", "--same-type-join", "3")), 1)
+
+    def test_query_is_kept_where_the_path_alone_is_not_unique(self):
+        for path, key in (("item", "id"), ("p", "pid"), ("id", "n")):
+            with self.subTest(path=path):
+                one = [f"https://shop.com/{path}?{key}=1", "https://shop.com/x", "https://shop.com/y"]
+                two = [f"https://shop.com/{path}?{key}=2", "https://shop.com/x", "https://shop.com/y"]
+                self.assertEqual(len(clusters([kw("a", 9, one), kw("b", 8, two)], "--join", "3", "--same-type-join", "3")), 2)
+
+    def test_tracking_parameters_are_stripped_and_order_does_not_matter(self):
+        one = ["https://shop.com/item?id=7&utm_source=a&gclid=g", "https://shop.com/x", "https://shop.com/y"]
+        two = ["https://shop.com/item?fbclid=f&id=7", "https://shop.com/x", "https://shop.com/y"]
+        self.assertEqual(len(clusters([kw("a", 9, one), kw("b", 8, two)])), 1)
+
+    def test_goto_and_url_redirect_links_unwrap_to_the_target(self):
+        direct = ["https://example.com/a", "https://example.com/b", "https://example.com/c"]
+        wrapped = [
+            "https://www.google.com/goto?url=https%3A%2F%2Fexample.com%2Fa",
+            "https://google.com/url?q=https%3A%2F%2Fwww.example.com%2Fb%2F&sa=U",
+            "https://www.google.co.uk/url?q=https%3A%2F%2Fexample.com%2Fc%3Futm_source%3Dx",
+        ]
+        self.assertEqual(clusters([kw("a", 100, direct), kw("b", 50, wrapped)]), {"a": ["a", "b"]})
+
+    def test_wrapped_youtube_link_keeps_its_video_id(self):
+        wrapped = "https://www.google.com/url?q=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DA%26feature%3Dshare"
+        rows = [kw("a", 100, ["https://youtube.com/watch?v=A", "https://e.com/1", "https://e.com/2"]), kw("b", 90, [wrapped, "https://e.com/1", "https://e.com/2"])]
+        self.assertEqual(len(clusters(rows, "--join", "3", "--same-type-join", "3")), 1)
+
+    def test_google_link_without_a_target_is_left_alone(self):
+        rows = [kw("a", 100, ["https://www.google.com/search?q=x", "https://e.com/1", "https://e.com/2"])]
+        self.assertEqual(run(stdin=json.dumps(rows)).returncode, 0)
+
     def test_different_hosts_are_different_pages(self):
         rows = [
             kw("a", 100, ["https://one.com/x", "https://one.com/y", "https://one.com/z"]),

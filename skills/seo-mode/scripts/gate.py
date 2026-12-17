@@ -51,7 +51,24 @@ def resolve(profile: str, overrides: dict) -> Thresholds:
     return Thresholds(**values)
 
 
+ALIASES = {"search_volume": "volume", "keyword_difficulty": "kd", "main_intent": "intent"}
+
+
+def with_aliases(raw: dict) -> dict:
+    out = dict(raw)
+    for long, short in ALIASES.items():
+        if long in raw and raw.get(short) in (None, ""):
+            out[short] = raw[long]
+    return out
+
+
+def serp_authorities(serp: list) -> tuple[float, ...]:
+    listed = [item for item in serp if not ("domain" in item and not item["domain"])]
+    return tuple(float(item["authority"]) for item in listed[:10] if item.get("authority") is not None)
+
+
 def parse_row(raw: dict) -> Row:
+    raw = with_aliases(raw)
     keyword = str(raw.get("keyword", "")).strip()
     if not keyword:
         raise ValueError(f"row without keyword: {raw}")
@@ -78,7 +95,7 @@ def parse_row(raw: dict) -> Row:
     serp = raw.get("serp")
     authorities = None
     if serp is not None:
-        authorities = tuple(float(item["authority"]) for item in serp[:10] if item.get("authority") is not None)
+        authorities = serp_authorities(serp)
 
     return Row(
         keyword=keyword,

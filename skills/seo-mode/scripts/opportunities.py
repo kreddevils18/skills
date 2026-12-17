@@ -12,7 +12,8 @@ SOURCES = ("striking", "gap", "tool", "vs", "template", "use-case", "statistics"
            "ai-prompt", "site-search", "community", "competitor-new", "changelog", "refresh")
 VERDICTS = ("PASS", "UNKNOWN", "FAIL")
 EFFORTS = ("S", "M", "L")
-STATUSES = ("proposed", "accepted", "building", "shipped", "rejected")
+STATUSES = ("proposed", "accepted", "building", "shipped", "rejected", "dropped")
+TIERS = {"PASS": 1, "UNKNOWN": 2}
 BACKLOG_FIELDS = ["head", "status", "page_type", "source", "action", "verdict", "demand", "demand_label",
                   "bp", "effort", "score", "merged", "notes"]
 
@@ -61,6 +62,10 @@ class Ranked:
     score: float
     merged: list[str] = field(default_factory=list)
     rank: int = 0
+
+    @property
+    def tier(self) -> int:
+        return TIERS.get(self.candidate.verdict, len(TIERS) + 1)
 
     @property
     def action(self) -> str:
@@ -159,7 +164,7 @@ def same_topic(a: Candidate, b: Candidate) -> bool:
 def rank(candidates: list[Candidate], w: Weights) -> tuple[list[Ranked], list[Candidate]]:
     dropped = [c for c in candidates if c.verdict == "FAIL"]
     scored = [score(c, w) for c in candidates if c.verdict != "FAIL"]
-    scored.sort(key=lambda r: (-r.score, r.candidate.head.casefold()))
+    scored.sort(key=lambda r: (r.tier, -r.score, r.candidate.head.casefold()))
     kept: list[Ranked] = []
     for r in scored:
         for k in kept:
@@ -189,11 +194,11 @@ def summary_line(total: int, ranked: list[Ranked], dropped: list[Candidate]) -> 
 
 def render(ranked: list[Ranked], dropped: list[Candidate], total: int, top: int) -> str:
     out = [f"Ranked (top {min(top, len(ranked))} of {len(ranked)})", "",
-           "| rank | head | page_type | source | action | verdict | demand | bp | effort | score | merged |",
-           "|---|---|---|---|---|---|---|---|---|---|---|"]
+           "| rank | head | page_type | source | action | verdict | tier | demand | bp | effort | score | merged |",
+           "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in ranked[:top]:
         c = r.candidate
-        out.append(f"| {r.rank} | {cell(c.head)} | {c.page_type} | {c.source} | {cell(r.action)} | {c.verdict} | "
+        out.append(f"| {r.rank} | {cell(c.head)} | {c.page_type} | {c.source} | {cell(r.action)} | {c.verdict} | {r.tier} | "
                    f"{demand_text(r)} | {r.bp:g} | {c.effort} | {r.score:g} | {cell('; '.join(r.merged))} |")
     out += ["", "Dropped", "", "| head | page_type | source | reason |", "|---|---|---|---|"]
     for c in dropped:
@@ -205,7 +210,7 @@ def render(ranked: list[Ranked], dropped: list[Candidate], total: int, top: int)
 def as_json(ranked: list[Ranked], dropped: list[Candidate], total: int) -> dict:
     return {
         "ranked": [{"rank": r.rank, "head": r.candidate.head, "page_type": r.candidate.page_type,
-                    "source": r.candidate.source, "action": r.action, "verdict": r.candidate.verdict,
+                    "source": r.candidate.source, "action": r.action, "verdict": r.candidate.verdict, "tier": r.tier,
                     "demand": r.demand, "demand_label": r.label, "bp": r.bp, "effort": r.candidate.effort,
                     "score": r.score, "merged": r.merged} for r in ranked],
         "dropped": [{"head": c.head, "page_type": c.page_type, "source": c.source,
@@ -247,36 +252,50 @@ def read_backlog(path: str) -> dict[str, dict]:
         return rows
 
 
-def sync_backlog(path: str, ranked: list[Ranked]) -> tuple[int, int]:
+def backlog_order(row: dict) -> tuple:
+    try:
+        value = float(row["score"])
+    except ValueError:
+        value = 0.0
+    return (TIERS.get(row["verdict"], len(TIERS) + 1), -value, row["head"].casefold())
+
+
+def sync_backlog(path: str, ranked: list[Ranked], dropped: list[Candidate], w: Weights) -> tuple[int, int, int]:
     rows = read_backlog(path)
-    added = updated = 0
+    added = updated = newly_dropped = 0
+    seen = set()
     for r in ranked:
         fresh = {k: clean(v) for k, v in backlog_row(r).items()}
         key = r.candidate.head.casefold()
-        if key in rows:
+        seen.add(key)
+        if key not in rows:
+            rows[key] = {**fresh, "status": "proposed", "notes": ""}
+            added += 1
+        elif rows[key]["status"] == "dropped":
+            old = rows[key]["notes"].strip()
+            rows[key] = {**fresh, "head": rows[key]["head"], "status": "proposed", "notes": f"was dropped: {old}".strip()}
+            updated += 1
+        else:
             keep = {"head": rows[key]["head"], "status": rows[key]["status"], "notes": rows[key]["notes"]}
             rows[key] = {**fresh, **keep}
             updated += 1
-        else:
-            rows[key] = {**fresh, "status": "proposed", "notes": ""}
-            added += 1
+    for c in dropped:
+        key = c.head.casefold()
+        if key in rows or key in seen:
+            continue
+        fresh = {k: clean(v) for k, v in backlog_row(score(c, w)).items()}
+        rows[key] = {**fresh, "status": "dropped", "notes": clean(c.reason or "gate verdict FAIL")}
+        newly_dropped += 1
 
-    def sort_key(row):
-        try:
-            value = float(row["score"])
-        except ValueError:
-            value = 0.0
-        return (-value, row["head"].casefold())
-
-    ordered = sorted(rows.values(), key=sort_key)
+    ordered = sorted(rows.values(), key=backlog_order)
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     tmp = f"{path}.tmp"
     with open(tmp, "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=BACKLOG_FIELDS, delimiter="\t", lineterminator="\n")
-        w.writeheader()
-        w.writerows(ordered)
+        writer = csv.DictWriter(f, fieldnames=BACKLOG_FIELDS, delimiter="\t", lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(ordered)
     os.replace(tmp, path)
-    return added, updated
+    return added, updated, newly_dropped
 
 
 def main() -> int:
@@ -284,7 +303,7 @@ def main() -> int:
     p.add_argument("file", nargs="?", help="JSON list of candidate rows (default stdin)")
     p.add_argument("--top", type=int, default=10, help="rows in the ranked table")
     p.add_argument("--json", action="store_true", help="print JSON (all ranked rows) instead of markdown tables")
-    p.add_argument("--backlog", metavar="PATH.tsv", help="write ranked rows to a TSV backlog; reruns keep status and notes, never delete rows")
+    p.add_argument("--backlog", metavar="PATH.tsv", help="write ranked rows to a TSV backlog; FAIL rows are written as dropped; reruns keep status and notes, never delete rows")
     p.add_argument("--win-pass", type=float, default=1.0)
     p.add_argument("--win-unknown", type=float, default=0.3)
     p.add_argument("--bp-missing", type=float, default=1.0, help="business_potential counted when a row has none")
@@ -314,11 +333,11 @@ def main() -> int:
 
     if args.backlog:
         try:
-            added, updated = sync_backlog(args.backlog, ranked)
+            added, updated, newly_dropped = sync_backlog(args.backlog, ranked, dropped, w)
         except (OSError, ValueError, csv.Error) as e:
             print(f"opportunities: backlog: {e}", file=sys.stderr)
             return 2
-        print(f"backlog {args.backlog}: {added} added, {updated} updated", file=sys.stderr)
+        print(f"backlog {args.backlog}: {added} added, {updated} updated, {newly_dropped} dropped", file=sys.stderr)
 
     if args.json:
         print(json.dumps(as_json(ranked, dropped, len(candidates)), indent=2))

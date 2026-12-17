@@ -31,10 +31,14 @@ def read(file: str) -> list[dict]:
 
 
 def spent(rows: list[dict]) -> float:
-    return sum(float(r["usd"]) for r in rows if r["kind"] == "spend")
+    return sum(float(r["usd"]) for r in rows if r["kind"] == "spend" and (r.get("usd") or "").strip())
 
 
-def append(file: str, kind: str, tool: str, usd: float, ref: str, note: str) -> None:
+def unpriced(rows: list[dict]) -> int:
+    return sum(1 for r in rows if r["kind"] == "spend" and not (r.get("usd") or "").strip())
+
+
+def append(file: str, kind: str, tool: str, usd: float | None, ref: str, note: str) -> None:
     new = not os.path.exists(file)
     os.makedirs(os.path.dirname(os.path.abspath(file)), exist_ok=True)
     with open(file, "a", newline="") as f:
@@ -45,7 +49,7 @@ def append(file: str, kind: str, tool: str, usd: float, ref: str, note: str) -> 
             "at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "kind": kind,
             "tool": tool,
-            "usd": f"{usd:.4f}",
+            "usd": "" if usd is None else f"{usd:.4f}",
             "ref": ref,
             "note": note.replace("\t", " ").replace("\n", " "),
         })
@@ -64,7 +68,8 @@ def main() -> int:
 
     s = sub.add_parser("spend", help="record a call that ran, at its real cost")
     s.add_argument("--tool", required=True)
-    s.add_argument("--usd", type=float, required=True)
+    s.add_argument("--usd", type=float, help="real cost of the call")
+    s.add_argument("--unpriced", action="store_true", help="the provider returned no USD cost; record the call without one")
     s.add_argument("--ref", default="", help="call id, run id or report id")
     s.add_argument("--note", default="")
 
@@ -75,6 +80,9 @@ def main() -> int:
     sub.add_parser("total", help="print spent, budget and what is left")
 
     args = p.parse_args()
+    if args.cmd == "spend" and (args.usd is None) == (not args.unpriced):
+        print("ledger: bad input: spend needs exactly one of --usd or --unpriced", file=sys.stderr)
+        return 2
     file = path(args)
     rows = read(file)
     approvals = [float(r["usd"]) for r in rows if r["kind"] == "approve"]
@@ -89,6 +97,10 @@ def main() -> int:
         print(f"OK: {args.tool} ${args.usd:.4f}, run at ${after:.4f} of ${budget:.2f}")
         return 0
     if args.cmd == "spend":
+        if args.unpriced:
+            append(file, "spend", args.tool, None, args.ref, args.note)
+            print(f"logged {args.tool} unpriced; run at ${used:.4f} of ${budget:.2f}, {unpriced(rows) + 1} unpriced call(s)")
+            return 0
         append(file, "spend", args.tool, args.usd, args.ref, args.note)
         print(f"logged ${args.usd:.4f} for {args.tool}; run at ${used + args.usd:.4f} of ${budget:.2f}")
         return 0
@@ -96,7 +108,10 @@ def main() -> int:
         append(file, "approve", "user", args.usd, "", args.note)
         print(f"budget for this run is now ${args.usd:.2f}")
         return 0
-    print(f"spent ${used:.4f} of ${budget:.2f}, left ${budget - used:.4f}, {sum(1 for r in rows if r['kind'] == 'spend')} paid call(s), ledger {file}")
+    line = f"spent ${used:.4f} of ${budget:.2f}, left ${budget - used:.4f}, {sum(1 for r in rows if r['kind'] == 'spend') - unpriced(rows)} paid call(s)"
+    if unpriced(rows):
+        line += f", {unpriced(rows)} unpriced call(s)"
+    print(f"{line}, ledger {file}")
     return 0
 
 

@@ -55,7 +55,7 @@ class HtmlDir(unittest.TestCase):
         _, rows = graph(self.root)
         self.assertEqual(rows["/target"]["contextual_inbound"], 0)
         self.assertEqual(rows["/target"]["chrome_inbound"], 5)
-        self.assertEqual(rows["/target"]["band"], "ORPHAN")
+        self.assertEqual(rows["/target"]["band"], "NAV-ONLY")
 
     def test_main_wins_over_body_and_body_is_the_fallback(self):
         write(self.root, "/", page(anchors("/outside"), wrap=None))
@@ -88,7 +88,7 @@ class HtmlDir(unittest.TestCase):
         _, rows = graph(self.root)
         self.assertEqual(set(rows), {"/", "/blog/post", "/about"})
 
-    def test_bands_split_at_three_and_ten(self):
+    def test_bands_split_at_three(self):
         write(self.root, "/", page(anchors(*[f"/p{i}" for i in range(10)])))
         for i in range(10):
             targets = ["/popular"] + (["/mid"] if i < 3 else []) + (["/lone"] if i < 1 else []) + (["/pair"] if i < 2 else [])
@@ -97,9 +97,67 @@ class HtmlDir(unittest.TestCase):
             write(self.root, route, page("x"))
         _, rows = graph(self.root)
         self.assertEqual((rows["/popular"]["contextual_inbound"], rows["/popular"]["band"]), (10, "OK"))
-        self.assertEqual((rows["/mid"]["contextual_inbound"], rows["/mid"]["band"]), (3, "UNDERLINKED"))
-        self.assertEqual((rows["/pair"]["contextual_inbound"], rows["/pair"]["band"]), (2, "ORPHAN"))
-        self.assertEqual((rows["/lone"]["contextual_inbound"], rows["/lone"]["band"]), (1, "ORPHAN"))
+        self.assertEqual((rows["/mid"]["contextual_inbound"], rows["/mid"]["band"]), (3, "OK"))
+        self.assertEqual((rows["/pair"]["contextual_inbound"], rows["/pair"]["band"]), (2, "UNDERLINKED"))
+        self.assertEqual((rows["/lone"]["contextual_inbound"], rows["/lone"]["band"]), (1, "UNDERLINKED"))
+
+    def test_nav_only_page_is_not_an_orphan_and_a_true_orphan_is(self):
+        write(self.root, "/", page("<nav>" + anchors("/nav-only") + "</nav><main><p>hi</p></main>", wrap=None))
+        write(self.root, "/nav-only", page("x"))
+        write(self.root, "/lost", page("x"))
+        data, rows = graph(self.root)
+        self.assertEqual((rows["/nav-only"]["contextual_inbound"], rows["/nav-only"]["chrome_inbound"]), (0, 1))
+        self.assertEqual(rows["/nav-only"]["band"], "NAV-ONLY")
+        self.assertEqual((rows["/lost"]["contextual_inbound"], rows["/lost"]["chrome_inbound"]), (0, 0))
+        self.assertEqual(rows["/lost"]["band"], "ORPHAN")
+        self.assertEqual((data["summary"]["NAV-ONLY"], data["summary"]["ORPHAN"]), (1, 2))
+        table = run("--html-dir", self.root, "--site", SITE).stdout
+        self.assertIn("| NAV-ONLY |", table)
+        self.assertIn("1 nav-only", table.splitlines()[-1])
+
+    def test_exactly_three_contextual_links_is_ok_and_two_is_underlinked(self):
+        write(self.root, "/", page(anchors("/three", "/two", "/a")))
+        write(self.root, "/a", page(anchors("/three", "/two")))
+        write(self.root, "/b", page(anchors("/three")))
+        write(self.root, "/three", page("x"))
+        write(self.root, "/two", page("x"))
+        _, rows = graph(self.root)
+        self.assertEqual((rows["/three"]["contextual_inbound"], rows["/three"]["band"]), (3, "OK"))
+        self.assertEqual((rows["/two"]["contextual_inbound"], rows["/two"]["band"]), (2, "UNDERLINKED"))
+
+    def test_anchor_length_is_reported_outside_three_to_seven_words(self):
+        write(self.root, "/", page(
+            '<a href="/t">pricing</a>'
+            '<a href="/t">two words</a>'
+            '<a href="/t">exactly three words</a>'
+            '<a href="/t">one two three four five six seven</a>'
+            '<a href="/t">one two three four five six seven eight</a>'
+            '<a href="/t"><img src="x.png" alt="a b c d e"></a>'
+            '<a href="/t">  spaced   <b>out</b>\n anchor   text </a>'))
+        write(self.root, "/t", page("x"))
+        data, rows = graph(self.root)
+        found = {(a["source"], a["target"], a["text"], a["issue"]) for a in data["anchors"]}
+        self.assertEqual(found, {
+            ("/", "/t", "pricing", "short"),
+            ("/", "/t", "two words", "short"),
+            ("/", "/t", "one two three four five six seven eight", "long"),
+        })
+        self.assertEqual(rows["/t"]["band"], "OK")
+        self.assertEqual(data["summary"]["anchor_warnings"], 3)
+        table = run("--html-dir", self.root, "--site", SITE).stdout
+        self.assertIn("| / | /t | pricing | 1 |", table)
+        self.assertIn("3 anchor warning(s)", table.splitlines()[-1])
+        self.assertIn("anchors (warnings", table)
+
+    def test_anchor_bounds_are_flags_and_chrome_anchors_are_ignored(self):
+        write(self.root, "/", page("<nav>" + '<a href="/t">x</a>' + "</nav>" + '<a href="/t">two words</a>', wrap=None))
+        write(self.root, "/t", page("x"))
+        data, _ = graph(self.root, "--anchor-min", "2", "--anchor-max", "2")
+        self.assertEqual(data["anchors"], [])
+        data, _ = graph(self.root, "--anchor-min", "3", "--anchor-max", "7")
+        self.assertEqual([a["text"] for a in data["anchors"]], ["two words"])
+        clean = run("--html-dir", self.root, "--site", SITE, "--anchor-min", "2", "--anchor-max", "2").stdout
+        self.assertNotIn("anchors (warnings", clean)
 
     def test_repeat_links_count_each_link_but_one_linking_page(self):
         write(self.root, "/", page(anchors("/a")))
@@ -149,6 +207,8 @@ class BadInput(unittest.TestCase):
         write(root, "/", page("x"))
         cases = [
             [],
+            ["--html-dir", root, "--site", SITE, "--anchor-min", "5", "--anchor-max", "2"],
+            ["--html-dir", root, "--site", SITE, "--anchor-min", "-1"],
             ["--html-dir", root],
             ["--html-dir", os.path.join(root, "missing"), "--site", SITE],
             ["--html-dir", root, "--site", "example.com"],

@@ -6,13 +6,13 @@ Before the first data call, check which connectors exist: OpenSEO tools are `ope
 
 | Capability | First | Fallback | Price seen | Without a connector |
 |---|---|---|---|---|
-| Project memory, goals, competitors, key pages, research log | `openseo_get_project_context`, `openseo_update_project_context` | none | free | `$SEO_DATA/context.md` in the site repo |
+| Project memory, goals, competitors, key pages, research log | `openseo_get_project_context`, `openseo_update_project_context` | none | free | `$SEO_DATA/context.md` |
 | First-party clicks, impressions, positions | `openseo_get_search_console_performance` | `openseo_get_google_analytics_*` for landing pages and conversions | free | ask for a Search Console export (Performance, 16 months, by page and query) |
 | Index status of URLs | `openseo_inspect_urls` | `site:` search through Monid free search, labelled weak | free | the user checks URL Inspection; record the screenshot |
 | Keyword ideas from seeds | `openseo_research_keywords` | treg `google.keywords.volume` on a fixed list | per request | Search Console queries, autocomplete and People Also Ask; volume UNKNOWN |
 | Volume, KD, intent for a fixed list | `openseo_get_keyword_metrics` (up to 700) | treg `serpstat.google.keywords.volume` or `seranking.google.keywords.volume` | treg $0.0005 to $0.09 a call | UNKNOWN: the gate cannot PASS |
 | Live SERP for a keyword | `openseo_get_serp_results` (depth 20) | treg `treg.google.serp.organic` | treg $0.0005 to $0.015 a call | web search, labelled unlocalized and weak |
-| Domain authority for SERP rows (gate input) | treg `treg.web.url.metrics` | `openseo_get_backlinks_overview` per domain | treg $0.0027 to $0.024 a domain | UNKNOWN: the gate cannot PASS |
+| Domain authority for SERP rows (gate input) | treg `treg.web.url.metrics` | `openseo_get_backlinks_overview` per domain | treg $0.0027 to $0.024 a domain | UNKNOWN: omit `authority`, the gate cannot PASS |
 | Keywords a domain or URL ranks for | `openseo_get_ranked_keywords` | `openseo_get_domain_keyword_suggestions` | per request | Search Console for your own site; unknown for others |
 | SERP competitors | `openseo_find_serp_competitors` | treg SERP competitor endpoints | per request | domains in the SERPs already pulled |
 | Backlinks | `openseo_get_backlinks_profile` | treg `treg.web.backlinks.summary` | treg $0.0025 to $0.024 | Search Console Links report for your own site |
@@ -25,5 +25,9 @@ Before the first data call, check which connectors exist: OpenSEO tools are `ope
 | Reddit, social, platform data | treg platform endpoints | Monid discover | per call | web search with `site:reddit.com` |
 | Submit live URLs for crawling | `openseo_submit_indexnow_urls` | none | free, live URLs only | the user requests indexing in URL Inspection |
 | Shareable report | `openseo_save_report` | markdown in `$SEO_DATA/reports/` | free | markdown in `$SEO_DATA/reports/` |
+
+- The first pull of any SERP that `gate.py` or `cluster.py` will read passes `finalUrls: true` (about half the credits; the first call starts it, the same call 2 to 3 minutes later returns it free). Never re-pull a SERP only to get URLs.
+- OpenSEO returns no USD cost: record its calls with `ledger.py spend --tool <tool> --unpriced`, never a guessed value.
+- `serp[].authority` is the 0 to 100 domain authority from the Domain authority row. None returned: omit it and the gate reads UNKNOWN.
 
 Recurring billing (rank trackers, AI visibility schedules, saved keyword tracking) always waits for the user.

@@ -3,11 +3,41 @@ import argparse
 import json
 import sys
 from dataclasses import dataclass, field
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, parse_qsl, urlencode, urlsplit
+
+
+IDENTIFYING_PATHS = ("watch", "item", "p", "id")
+TRACKING = ("utm_", "gclid", "fbclid")
+REDIRECTS = {"/goto": ("url",), "/url": ("q", "url")}
+
+
+def unwrap(text: str) -> str:
+    for _ in range(5):
+        parts = urlsplit(text if "//" in text else "//" + text)
+        host = (parts.hostname or "").lower()
+        keys = REDIRECTS.get(parts.path.rstrip("/"))
+        if not keys or not (host.startswith("google.") or ".google." in f".{host}"):
+            break
+        query = parse_qs(parts.query)
+        target = next((query[k][0] for k in keys if query.get(k) and query[k][0].strip()), None)
+        if target is None:
+            break
+        text = target.strip()
+    return text
+
+
+def kept_query(host: str, path: str, query: str) -> str:
+    last = path.rstrip("/").rsplit("/", 1)[-1].lower()
+    if last not in IDENTIFYING_PATHS:
+        return ""
+    pairs = [(k, v) for k, v in parse_qsl(query, keep_blank_values=True) if not k.lower().startswith(TRACKING)]
+    if last == "watch" and host.endswith("youtube.com"):
+        pairs = [(k, v) for k, v in pairs if k == "v"]
+    return urlencode(sorted(pairs))
 
 
 def normalise(url: str) -> str:
-    text = url.strip()
+    text = unwrap(url.strip())
     if "//" not in text:
         text = "//" + text
     parts = urlsplit(text)
@@ -16,7 +46,8 @@ def normalise(url: str) -> str:
         host = host[4:]
     port = f":{parts.port}" if parts.port else ""
     path = parts.path.rstrip("/")
-    return f"{host}{port}{path}"
+    query = kept_query(host, path, parts.query)
+    return f"{host}{port}{path}" + (f"?{query}" if query else "")
 
 
 @dataclass

@@ -146,6 +146,50 @@ class Audit(unittest.TestCase):
         self.assertIn("missing width and height", out.stdout)
         self.assertIn("error", out.stdout.splitlines()[-1])
 
+    def write_pages(self, count, image, name="page-{}.html"):
+        for n in range(count):
+            with open(os.path.join(self.root, name.format(n)), "w") as f:
+                f.write("<html><body>" + img(alt=ALT) + image + "</body></html>")
+
+    def test_a_repeated_image_finding_is_reported_once_with_a_page_count(self):
+        self.write_pages(5, img("/img/app-icon.png", width=""))
+        data = json.loads(run("--html-dir", self.root, "--json").stdout)
+        wide = {(w["src"], w["code"]): w for w in data["site_wide"]}
+        self.assertEqual(set(wide), {("/img/app-icon.png", "dimensions-missing"), ("/img/app-icon.png", "format")})
+        self.assertEqual({w["pages"] for w in wide.values()}, {5})
+        self.assertEqual(wide[("/img/app-icon.png", "dimensions-missing")]["severity"], "ERROR")
+        self.assertEqual(data["issues"], [])
+        self.assertEqual((data["summary"]["errors"], data["summary"]["warnings"], data["summary"]["site_wide"]), (1, 1, 2))
+        out = run("--html-dir", self.root)
+        self.assertEqual(out.returncode, 1)
+        self.assertEqual(out.stdout.count("/img/app-icon.png"), 2)
+        self.assertIn("site-wide", out.stdout)
+        self.assertIn("| ERROR | /img/app-icon.png | missing width | 5 |", out.stdout)
+        self.assertIn("2 site-wide", out.stdout.splitlines()[-1])
+
+    def test_page_specific_findings_stay_per_page_beside_site_wide_ones(self):
+        self.write_pages(4, img("/img/app-icon.png", width=""))
+        with open(os.path.join(self.root, "page-0.html"), "w") as f:
+            f.write("<html><body>" + img(alt=None) + img("/img/app-icon.png", width="") + "</body></html>")
+        data = json.loads(run("--html-dir", self.root, "--json").stdout)
+        self.assertEqual([(i["page"], i["code"]) for i in data["issues"]], [("page-0.html", "alt-missing")])
+        self.assertEqual(sorted(w["code"] for w in data["site_wide"]), ["dimensions-missing", "format"])
+
+    def test_two_pages_or_one_page_stay_per_page(self):
+        self.write_pages(2, img("/img/app-icon.png", width=""))
+        data = json.loads(run("--html-dir", self.root, "--json").stdout)
+        self.assertEqual(data["site_wide"], [])
+        self.assertEqual(len(data["issues"]), 4)
+        single = json.loads(run(os.path.join(self.root, "page-0.html"), "--json").stdout)
+        self.assertEqual(single["site_wide"], [])
+        self.assertEqual(len(single["issues"]), 2)
+
+    def test_same_relative_src_on_different_pages_is_not_site_wide(self):
+        self.write_pages(4, img("icon.png", width=""))
+        data = json.loads(run("--html-dir", self.root, "--json").stdout)
+        self.assertEqual(data["site_wide"], [])
+        self.assertEqual(len(data["issues"]), 8)
+
     def test_bad_input_exits_two(self):
         for args in ([], ["--html-dir", os.path.join(self.root, "nope")], [os.path.join(self.root, "nope.html")], ["http://127.0.0.1:1/x"]):
             self.assertEqual(run(*args).returncode, 2, args)

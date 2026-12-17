@@ -17,8 +17,9 @@ CHROME_TAGS = {"nav", "header", "footer", "aside"}
 CHROME_ROLES = {"navigation", "banner", "contentinfo"}
 MAIN_TAGS = {"main", "article"}
 VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
-ORPHAN_BELOW = 3
-OK_FROM = 10
+OK_FROM = 3
+ANCHOR_MIN = 3
+ANCHOR_MAX = 7
 MAX_DEPTH = 3
 MAX_SITEMAP_NESTING = 3
 
@@ -28,6 +29,7 @@ class PageLinks:
     contextual: tuple[str, ...]
     chrome: tuple[str, ...]
     everything: tuple[str, ...]
+    anchors: tuple[tuple[str, str], ...] = ()
 
 
 class Extractor(HTMLParser):
@@ -38,11 +40,26 @@ class Extractor(HTMLParser):
         self.main = 0
         self.has_main = False
         self.links = []
+        self.open_link = None
+
+    def close_link(self):
+        if self.open_link is not None:
+            href, in_chrome, in_main, parts = self.open_link
+            self.links.append((href, in_chrome, in_main, " ".join("".join(parts).split())))
+            self.open_link = None
+
+    def handle_data(self, data):
+        if self.open_link is not None:
+            self.open_link[3].append(data)
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
-        if tag == "a" and attrs.get("href") is not None:
-            self.links.append((attrs["href"], self.chrome > 0, self.main > 0))
+        if tag == "img" and self.open_link is not None and attrs.get("alt"):
+            self.open_link[3].append(f" {attrs['alt']} ")
+        if tag == "a":
+            self.close_link()
+            if attrs.get("href") is not None:
+                self.open_link = (attrs["href"], self.chrome > 0, self.main > 0, [])
         if tag in VOID_TAGS:
             return
         roles = set((attrs.get("role") or "").lower().split())
@@ -54,6 +71,8 @@ class Extractor(HTMLParser):
         self.has_main = self.has_main or is_main
 
     def handle_endtag(self, tag):
+        if tag == "a":
+            self.close_link()
         for i in range(len(self.stack) - 1, -1, -1):
             if self.stack[i][0] == tag:
                 for _, is_chrome, is_main in self.stack[i:]:
@@ -77,8 +96,9 @@ def extract(html: str, own_path: str, base: str, netloc: str) -> PageLinks:
     parser = Extractor()
     parser.feed(html)
     parser.close()
-    contextual, chrome, everything = [], [], []
-    for href, in_chrome, in_main in parser.links:
+    parser.close_link()
+    contextual, chrome, everything, anchors = [], [], [], []
+    for href, in_chrome, in_main, text in parser.links:
         target = normalise(href, base, netloc)
         if target is None or target == own_path:
             continue
@@ -87,15 +107,31 @@ def extract(html: str, own_path: str, base: str, netloc: str) -> PageLinks:
             chrome.append(target)
         elif in_main or not parser.has_main:
             contextual.append(target)
-    return PageLinks(tuple(contextual), tuple(chrome), tuple(everything))
+            anchors.append((target, text))
+    return PageLinks(tuple(contextual), tuple(chrome), tuple(everything), tuple(anchors))
 
 
-def band(contextual_inbound: int) -> str:
-    if contextual_inbound < ORPHAN_BELOW:
+def band(contextual_inbound: int, chrome_inbound: int, any_inbound: int) -> str:
+    if contextual_inbound >= OK_FROM:
+        return "OK"
+    if contextual_inbound == 0 and any_inbound == 0:
         return "ORPHAN"
-    if contextual_inbound < OK_FROM:
-        return "UNDERLINKED"
-    return "OK"
+    if contextual_inbound == 0 and chrome_inbound > 0:
+        return "NAV-ONLY"
+    return "UNDERLINKED"
+
+
+def anchor_warnings(pages: dict[str, PageLinks], low: int, high: int) -> list[dict]:
+    found = set()
+    for source, links in pages.items():
+        for target, text in links.anchors:
+            words = len(text.split())
+            if words < low or words > high:
+                found.add((source, target, text, words))
+    return [
+        {"source": s, "target": t, "text": x, "words": w, "issue": "short" if w < low else "long"}
+        for s, t, x, w in sorted(found)
+    ]
 
 
 def click_depths(pages: dict[str, PageLinks]) -> dict[str, int]:
@@ -113,8 +149,10 @@ def click_depths(pages: dict[str, PageLinks]) -> dict[str, int]:
 
 
 def analyse(pages: dict[str, PageLinks], money: list[re.Pattern]) -> list[dict]:
-    contextual, chrome, sources = Counter(), Counter(), {}
+    contextual, chrome, sources, inbound = Counter(), Counter(), {}, Counter()
     for source, links in pages.items():
+        for target in links.everything:
+            inbound[target] += 1
         for target in links.contextual:
             contextual[target] += 1
             sources.setdefault(target, set()).add(source)
@@ -138,7 +176,7 @@ def analyse(pages: dict[str, PageLinks], money: list[re.Pattern]) -> list[dict]:
             "contextual_inbound": contextual[path],
             "linking_pages": len(sources.get(path, ())),
             "chrome_inbound": chrome[path],
-            "band": band(contextual[path]),
+            "band": band(contextual[path], chrome[path], inbound[path]),
             "depth": depth,
             "flags": flags,
         })
@@ -241,7 +279,7 @@ def cell(text: str) -> str:
     return text.replace("|", "%7C")
 
 
-def render_table(rows: list[dict], failed: list, site: str) -> str:
+def render_table(rows: list[dict], failed: list, site: str, anchors: list[dict], low: int, high: int) -> str:
     out = [f"link_graph: {site}, contextual links only (main or article, else body, minus nav, header, footer, aside)"]
     out.append("| page | money | contextual | linking pages | chrome | band | depth | flags |")
     out.append("|---|---|---|---|---|---|---|---|")
@@ -251,30 +289,41 @@ def render_table(rows: list[dict], failed: list, site: str) -> str:
             f"| {cell(r['page'])} | {'yes' if r['money'] else ''} | {r['contextual_inbound']} | {r['linking_pages']} "
             f"| {r['chrome_inbound']} | {r['band']} | {depth} | {', '.join(r['flags'])} |"
         )
+    if anchors:
+        out.append("")
+        out.append(f"anchors (warnings, contextual inbound text outside {low} to {high} words)")
+        out.append("| source | target | text | words |")
+        out.append("|---|---|---|---|")
+        for a in anchors:
+            out.append(f"| {cell(a['source'])} | {cell(a['target'])} | {cell(a['text'] or '(no text)')} | {a['words']} |")
     out.append("")
-    out.append(summary_line(rows, failed))
+    out.append(summary_line(rows, failed, anchors))
     return "\n".join(out)
 
 
-def summarise(rows: list[dict], failed: list) -> dict:
+def summarise(rows: list[dict], failed: list, anchors: list[dict] | None = None) -> dict:
     bands = Counter(r["band"] for r in rows)
     return {
         "pages": len(rows),
         "ORPHAN": bands["ORPHAN"],
+        "NAV-ONLY": bands["NAV-ONLY"],
         "UNDERLINKED": bands["UNDERLINKED"],
         "OK": bands["OK"],
         "deep": sum(1 for r in rows if any(f.startswith("deep") for f in r["flags"])),
         "unreachable": sum(1 for r in rows if "unreachable" in r["flags"]),
         "failed": len(failed),
+        "anchor_warnings": len(anchors or ()),
     }
 
 
-def summary_line(rows: list[dict], failed: list) -> str:
-    s = summarise(rows, failed)
+def summary_line(rows: list[dict], failed: list, anchors: list[dict] | None = None) -> str:
+    s = summarise(rows, failed, anchors)
     line = (
-        f"{s['pages']} pages: {s['ORPHAN']} orphan, {s['UNDERLINKED']} underlinked, {s['OK']} ok; "
+        f"{s['pages']} pages: {s['ORPHAN']} orphan, {s['NAV-ONLY']} nav-only, {s['UNDERLINKED']} underlinked, {s['OK']} ok; "
         f"{s['deep']} deeper than {MAX_DEPTH} clicks, {s['unreachable']} unreachable"
     )
+    if s["anchor_warnings"]:
+        line += f"; {s['anchor_warnings']} anchor warning(s)"
     if failed:
         line += f"; {len(failed)} failed to fetch"
     return line
@@ -288,6 +337,8 @@ def main() -> int:
     p.add_argument("--limit", type=int, default=500, help="most pages to fetch from a sitemap")
     p.add_argument("--concurrency", type=int, default=4)
     p.add_argument("--money", action="append", default=[], help="regex on the path that marks a money page; repeatable")
+    p.add_argument("--anchor-min", type=int, default=ANCHOR_MIN, help="warn on contextual inbound anchors with fewer words")
+    p.add_argument("--anchor-max", type=int, default=ANCHOR_MAX, help="warn on contextual inbound anchors with more words")
     p.add_argument("--json", action="store_true", help="print JSON instead of a markdown table")
     args = p.parse_args()
 
@@ -299,6 +350,8 @@ def main() -> int:
         return bad("give exactly one of --sitemap or --html-dir")
     if args.limit < 1 or args.concurrency < 1:
         return bad("--limit and --concurrency must be at least 1")
+    if args.anchor_min < 0 or args.anchor_max < args.anchor_min:
+        return bad("--anchor-min must be 0 or more and --anchor-max at least --anchor-min")
     try:
         money = [re.compile(m) for m in args.money]
     except re.error as e:
@@ -326,10 +379,11 @@ def main() -> int:
         return bad("no pages found")
 
     rows = analyse(pages, money)
+    anchors = anchor_warnings(pages, args.anchor_min, args.anchor_max)
     if args.json:
-        print(json.dumps({"site": origin, "pages": rows, "summary": summarise(rows, failed), "failed": failed}, indent=2))
+        print(json.dumps({"site": origin, "pages": rows, "anchors": anchors, "summary": summarise(rows, failed, anchors), "failed": failed}, indent=2))
     else:
-        print(render_table(rows, failed, origin))
+        print(render_table(rows, failed, origin, anchors, args.anchor_min, args.anchor_max))
     return 0
 
 

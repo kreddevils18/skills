@@ -50,6 +50,48 @@ class Gate(unittest.TestCase):
     def test_missing_data_is_unknown_not_pass(self):
         self.assertEqual(verdicts([row(serp=None, kd=None)]), {"no buy year rules": "UNKNOWN"})
 
+    def test_a_row_with_only_openseo_field_names_passes(self):
+        raw = {
+            "keyword": "no buy year rules", "search_volume": 880, "keyword_difficulty": 12, "main_intent": "informational",
+            "page_intent": "informational", "serp_format": "guide", "page_format": "guide",
+            "serp": [{"url": "a", "authority": 12}, {"url": "b", "authority": 25}],
+        }
+        self.assertEqual(verdicts([raw]), {"no buy year rules": "PASS"})
+        failing = {**raw, "keyword": "hard", "keyword_difficulty": 40, "search_volume": 3, "main_intent": "transactional"}
+        out = run("gate.py", stdin=json.dumps([failing]))
+        for reason in ("kd 40 >= 20", "volume 3 < 10", "intent transactional != page informational"):
+            self.assertIn(reason, out.stdout)
+
+    def test_short_names_win_over_openseo_names(self):
+        self.assertEqual(verdicts([row(search_volume=1, keyword_difficulty=99, main_intent="transactional")]), {"no buy year rules": "PASS"})
+
+    def test_null_openseo_fields_stay_unknown(self):
+        raw = row(volume=None, kd=None, intent=None, search_volume=None, keyword_difficulty=None, main_intent=None)
+        out = run("gate.py", stdin=json.dumps([raw]))
+        self.assertEqual(out.returncode, 0)
+        self.assertIn("unknown volume; unknown kd; unknown intent", out.stdout)
+
+    def test_serp_rows_with_domain_rank_and_no_authority_stay_unknown(self):
+        serp = [{"domain": f"site{i}.com", "domain_rank": 120 + i} for i in range(10)]
+        self.assertEqual(verdicts([row(serp=serp)]), {"no buy year rules": "UNKNOWN"})
+        mixed = serp[:3] + [{"domain": "weak.com", "authority": 10}, {"domain": "weak2.com", "authority": 20}]
+        self.assertEqual(verdicts([row(serp=mixed)]), {"no buy year rules": "PASS"})
+
+    def test_null_domain_rows_are_ignored_for_the_weak_domain_count(self):
+        strong = [{"domain": f"big{i}.com", "authority": 80} for i in range(8)]
+        weak = [{"domain": "weak1.com", "authority": 10}, {"domain": "weak2.com", "authority": 15}]
+        videos = [{"domain": None, "url": "https://yt/1", "authority": None}, {"domain": None, "url": "https://yt/2"}]
+        self.assertEqual(verdicts([row(serp=videos + strong + weak)]), {"no buy year rules": "PASS"})
+        self.assertEqual(verdicts([row(serp=videos + weak + strong)]), {"no buy year rules": "PASS"})
+        only_videos = row(serp=videos)
+        self.assertEqual(verdicts([only_videos]), {"no buy year rules": "UNKNOWN"})
+
+    def test_null_domain_rows_do_not_use_up_top_ten_slots(self):
+        videos = [{"domain": None, "authority": None} for _ in range(3)]
+        strong = [{"domain": f"big{i}.com", "authority": 80} for i in range(8)]
+        weak = [{"domain": "weak1.com", "authority": 10}, {"domain": "weak2.com", "authority": 15}]
+        self.assertEqual(verdicts([row(serp=videos + strong + weak)]), {"no buy year rules": "PASS"})
+
     def test_thresholds_are_flags(self):
         self.assertEqual(verdicts([row(kd=25)], "--max-kd", "30"), {"no buy year rules": "PASS"})
 
@@ -166,6 +208,45 @@ class Ledger(unittest.TestCase):
         self.ledger("spend", "--tool", "a", "--usd", "0.25")
         self.ledger("spend", "--tool", "b", "--usd", "0.5")
         self.assertIn("spent $0.7500 of $1.00", self.ledger("total").stdout)
+
+    def test_unpriced_spend_is_recorded_with_an_empty_usd(self):
+        out = self.ledger("spend", "--tool", "openseo", "--unpriced", "--ref", "call-1")
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn("unpriced", out.stdout)
+        with open(self.env["SEO_LEDGER"]) as f:
+            header, line = f.read().splitlines()
+        cells = dict(zip(header.split("\t"), line.split("\t")))
+        self.assertEqual((cells["kind"], cells["tool"], cells["usd"], cells["ref"]), ("spend", "openseo", "", "call-1"))
+
+    def test_budget_math_ignores_unpriced_rows(self):
+        self.ledger("spend", "--tool", "a", "--usd", "0.6")
+        self.ledger("spend", "--tool", "openseo", "--unpriced")
+        self.ledger("spend", "--tool", "openseo", "--unpriced")
+        self.assertEqual(self.ledger("quote", "--tool", "t", "--usd", "0.4").returncode, 0)
+        self.assertEqual(self.ledger("quote", "--tool", "t", "--usd", "0.5").returncode, 3)
+        self.assertIn("spent $0.6000 of $1.00, left $0.4000", self.ledger("total").stdout)
+
+    def test_total_counts_unpriced_calls_apart_from_paid_ones(self):
+        self.ledger("spend", "--tool", "a", "--usd", "0.25")
+        self.assertNotIn("unpriced", self.ledger("total").stdout)
+        self.ledger("spend", "--tool", "openseo", "--unpriced")
+        self.ledger("spend", "--tool", "openseo", "--unpriced")
+        out = self.ledger("total").stdout
+        self.assertIn("1 paid call(s), 2 unpriced call(s)", out)
+
+    def test_spend_needs_exactly_one_of_usd_or_unpriced(self):
+        both = self.ledger("spend", "--tool", "t", "--usd", "0.1", "--unpriced")
+        neither = self.ledger("spend", "--tool", "t")
+        self.assertEqual((both.returncode, neither.returncode), (2, 2))
+        self.assertFalse(os.path.exists(self.env["SEO_LEDGER"]))
+
+    def test_a_ledger_without_unpriced_rows_still_reads(self):
+        with open(self.env["SEO_LEDGER"], "w") as f:
+            f.write("at\tkind\ttool\tusd\tref\tnote\n2026-12-01T00:00:00Z\tspend\told\t0.3000\t\t\n")
+        out = self.ledger("total").stdout
+        self.assertIn("spent $0.3000 of $1.00", out)
+        self.assertIn("1 paid call(s)", out)
+        self.assertNotIn("unpriced", out)
 
 
 class Outcomes(unittest.TestCase):

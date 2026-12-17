@@ -4,6 +4,7 @@ import json
 import os
 import re
 import sys
+from collections import defaultdict
 from dataclasses import dataclass
 from html.parser import HTMLParser
 from urllib.parse import unquote, urljoin, urlsplit
@@ -18,6 +19,7 @@ GOOD_FORMATS = {"webp", "avif"}
 RASTER_FORMATS = {"jpg", "jpeg", "jfif", "png", "gif", "bmp", "tif", "tiff"}
 GENERIC_NAME = re.compile(r"^(image|img)[-_ ]?\d*$|^screen[-_ ]?shot|^untitled|^dsc[-_ ]?\d", re.I)
 ALT_PREFIX = re.compile(r"^(image|picture) of\b", re.I)
+SITE_WIDE_MIN = 3
 SCHEME = re.compile(r"^[a-z][a-z0-9+.-]*:", re.I)
 
 
@@ -143,6 +145,26 @@ def audit_page(images: list[Image]) -> list[tuple[str, int, str, str]]:
     return issues
 
 
+def sharable(src: str) -> bool:
+    return bool(src) and (src.startswith("/") or src.startswith("//") or bool(SCHEME.match(src))) and not src.startswith("data:")
+
+
+def split_site_wide(issues: list[dict], pages: int) -> tuple[list[dict], list[dict]]:
+    if pages < 2:
+        return [], issues
+    seen, severity = defaultdict(set), {}
+    for i in issues:
+        if sharable(i["src"]):
+            key = (i["src"], i["code"], i["issue"])
+            seen[key].add(i["page"])
+            severity[key] = i["severity"]
+    wide = {k for k, v in seen.items() if len(v) >= SITE_WIDE_MIN}
+    site_wide = [{"severity": severity[k], "src": k[0], "code": k[1], "issue": k[2], "pages": len(seen[k])} for k in wide]
+    site_wide.sort(key=lambda w: (w["severity"] != "ERROR", -w["pages"], w["src"], w["code"]))
+    rest = [i for i in issues if (i["src"], i["code"], i["issue"]) not in wide]
+    return site_wide, rest
+
+
 def read_source(target: str, html_root: str | None) -> tuple[str, str, object]:
     if re.match(r"^https?://", target, re.I):
         request = Request(target, headers={"User-Agent": "seo-mode-image-audit/1.0"})
@@ -203,20 +225,29 @@ def main() -> int:
         for severity, index, code, message in audit_page(images):
             issues.append({"severity": severity, "page": label, "src": images[index].src, "code": code, "issue": message})
 
+    site_wide, issues = split_site_wide(issues, pages)
     issues.sort(key=lambda i: i["severity"] != "ERROR")
-    errors = sum(1 for i in issues if i["severity"] == "ERROR")
-    warns = len(issues) - errors
+    everything = issues + site_wide
+    errors = sum(1 for i in everything if i["severity"] == "ERROR")
+    warns = len(everything) - errors
     unknown = sum(1 for i in inventory if i["size_bytes"] is None)
-    summary = {"pages": pages, "images": len(inventory), "errors": errors, "warnings": warns, "unknown_size": unknown}
+    summary = {"pages": pages, "images": len(inventory), "errors": errors, "warnings": warns, "unknown_size": unknown, "site_wide": len(site_wide)}
 
     if args.json:
-        print(json.dumps({"summary": summary, "issues": issues, "images": inventory}, indent=2))
+        print(json.dumps({"summary": summary, "site_wide": site_wide, "issues": issues, "images": inventory}, indent=2))
     else:
+        if site_wide:
+            print(f"site-wide: same image and finding on {SITE_WIDE_MIN} or more pages, counted once")
+            print("| severity | image | issue | pages |")
+            print("|---|---|---|---|")
+            for w in site_wide:
+                print(f"| {w['severity']} | {w['src'].replace('|', '%7C')} | {w['issue']} | {w['pages']} |")
+            print()
         print("| severity | page | image | issue |")
         print("|---|---|---|---|")
         for i in issues:
             print(f"| {i['severity']} | {i['page'].replace('|', '%7C')} | {i['src'].replace('|', '%7C') or '(no src)'} | {i['issue']} |")
-        print(f"\n{errors} error, {warns} warn across {pages} pages and {len(inventory)} images; {unknown} images with unknown size")
+        print(f"\n{errors} error, {warns} warn across {pages} pages and {len(inventory)} images; {unknown} images with unknown size" + (f"; {len(site_wide)} site-wide" if site_wide else ""))
     return 1 if errors else 0
 
 

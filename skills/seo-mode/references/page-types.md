@@ -18,7 +18,7 @@ A number below without a URL is our rule, not sourced. The Title column names a 
 | template | Downloadable files or copy blocks | "X template", "X examples" | Ship the file or block, with one filled example. | default | top 3 | - |
 | use-case | Pages for one persona, industry or job | "X for FREELANCERS", "X for INDUSTRY" | Each page needs unique data (a number, a screenshot, a step only that case has). Swapping one variable is spam. Stop when thin pages pass 10% of the set (our rule, not sourced). | default | top 3 | - |
 | statistics | "X statistics" lists with dated sources | "X statistics", "X stats YEAR" | Our own measured data, with sample size and method. A restated list is not a build. Links come only when promoted. | default | top 3 | - |
-| seasonal | Demand peaks in the same weeks each year | "X YEAR", "X for HOLIDAY" | Publish 6 to 8 weeks before the peak (our rule, not sourced). One URL across years, the year changes in the title only. | default | Listicle or Guide, with year | - |
+| seasonal | Demand peaks in the same weeks each year | "X YEAR", "X for HOLIDAY" | Publish 6 to 8 weeks before the peak (our rule, not sourced). One URL across years, the year changes in the title only. Window already passed: ship now and date the page for the next peak, never wait a year. | default | Listicle or Guide, with year | - |
 | glossary | One entry per term | "X meaning", "what does X mean in FIELD" | One term, one URL. At scale, use-case rules apply. | default | Definition | - |
 | checklist | Checkbox lists | "X checklist" | - | default | Checklist | - |
 | problem | Fix pages, forum threads | "how to fix X", "X not working" | - | default | Problem | - |
