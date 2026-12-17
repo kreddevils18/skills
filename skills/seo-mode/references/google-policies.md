@@ -8,7 +8,7 @@ Rules easy to miss:
 
 - Back button hijacking: no code that blocks the back button or traps the user, including code from ads or libraries (enforced 2026-06-15).
 - Manipulating generative AI responses: hidden prompts or text written to steer AI answers count as spam (2026-05). Win citations with facts on the page.
-- FAQ rich results are gone (2026-06-15). Add no `FAQPage` markup.
+- FAQ rich results are gone (2026-06-15). New `FAQPage` markup earns nothing, so skip it. Existing markup that matches the page is not a violation; leave it.
 - Scaled content: auto-translated pages count as scaled content. Each locale gets a reviewed translation.
 - Site reputation abuse: third-party content we host (white label, partners, coupons) is part of the site and edited by us. Never host it to borrow the site's rank.
 - Misleading functionality: a tool page delivers the tool on the page, with no bait ads.
