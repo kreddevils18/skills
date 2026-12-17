@@ -57,6 +57,8 @@ Read the file in `principles/` in full for any principle you apply.
 
 **Earned autonomy.** A kind of change the user has merged unedited many times can stop pausing for that site, through the Improve playbook and the user's yes. One revert brings the pause back. Spend, scheduled billing and anything sent to a person always pause.
 
+**Google's policies are hard limits.** A page or change that breaks a rule in `references/google-policies.md` does not ship, whatever the gate says.
+
 **Two failed fixes stop the line.** When two fixes built on one premise fail, write the premise down and test it directly before a third.
 
 **No is an acceptable answer.** A keyword that fails the gate, a page that should not exist, a link not worth asking for: say so with the evidence.

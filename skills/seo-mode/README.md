@@ -43,7 +43,7 @@ Then run `/seo-mode setup` once. It writes `~/.claude/rules/seo-mode-models.md` 
 | `SKILL.md`, `worker.md` | The router and the rules every delegate reads first |
 | `playbooks/` | 21 playbooks: one per kind of task, plus setup, shipping and self-improvement |
 | `principles/` | Search principles and working principles, one file each |
-| `references/` | Connectors and fallbacks, E-E-A-T, on-page rules, writing rules, proof store, site memory |
+| `references/` | Connectors and fallbacks, Google policies, E-E-A-T, on-page rules, page types, writing rules, proof store, site memory |
 | `scripts/` | Python 3 standard library only, with tests: `gate.py`, `ledger.py`, `outcomes.py`, `cluster.py`, `opportunities.py`, `sitemap_diff.py`, `verify_redirects.py`, `link_graph.py`, `image_audit.py`, `lint_prose.py` |
 
 Run the tests with `python3 -m unittest discover -s scripts/tests` from this folder.
