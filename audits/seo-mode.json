@@ -15,7 +15,7 @@
       "id": "prompt-lint",
       "name": "Prompt lint and routing",
       "result": "pass",
-      "detail": "lint_cruft.py --routing across 51 files after a 29% prose cut: 2 high, 1 medium, 0 low. Both high hits are the heading rule \"never skip a level\" (H2 then H3, no jump to H4), not threat language. The medium hit is the 90-word limit on outreach emails, a deliberate format rule."
+      "detail": "lint_cruft.py --routing across 51 files after a 29% prose cut: 0 high, 1 medium, 0 low. The medium hit is the 90-word limit on outreach emails, a deliberate format rule."
     },
     {
       "id": "executable-code",
