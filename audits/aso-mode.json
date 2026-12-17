@@ -1,0 +1,51 @@
+{
+  "skill": "aso-mode",
+  "auditedAt": "2026-12-17",
+  "auditor": "ak:skill-creator audit",
+  "skillMdSha256": "ef8f26696f00d8be3140d165059474d427eb98ec5ed4ab08e231d86ae9e11595",
+  "result": "pass",
+  "checks": [
+    {
+      "id": "structure",
+      "name": "Structure and frontmatter",
+      "result": "pass",
+      "detail": "quick_validate.py: valid. skill_standard_report.py: 0 errors, 0 warnings. 57 files (SKILL.md, worker.md, README, LICENSE, 19 playbooks, 17 principles, 6 references, 7 scripts with tests). No symlinks."
+    },
+    {
+      "id": "prompt-lint",
+      "name": "Prompt lint and routing",
+      "result": "pass",
+      "detail": "lint_cruft.py --routing across 44 files: 0 high, 0 medium, 0 low."
+    },
+    {
+      "id": "executable-code",
+      "name": "Executable code",
+      "result": "pass",
+      "detail": "Seven Python 3 scripts, standard library only, 243 unit tests pass. No subprocess, eval, shell or network calls, no install hooks. The only writes are appends to the spend ledger and the outcomes TSV in paths the user passes. Nothing is deleted."
+    },
+    {
+      "id": "secrets",
+      "name": "Secrets and private data",
+      "result": "pass",
+      "detail": "No tokens, keys, private paths or personal data. Examples use example.com. App Store Connect and Play Developer API keys stay with the user and are never asked for in chat."
+    },
+    {
+      "id": "network",
+      "name": "Network and data exfiltration",
+      "result": "pass",
+      "detail": "Scripts make no network calls. Playbooks read public store pages and the iTunes Search and Lookup API. Paid connector calls (treg, Monid) are quoted against a $1.00 run budget before they run. Links are public Apple Developer, Google Play Console Help and pstack pages."
+    },
+    {
+      "id": "instruction-safety",
+      "name": "Instruction safety",
+      "result": "pass",
+      "detail": "No instruction overrides or hidden characters. The skill loads only by name. It pauses for spend past the budget, recurring billing, store submissions and releases, live promotional text, publishing pages or events, conversion tests, rating resets, review replies and anything sent to a person, deploys and deletions."
+    },
+    {
+      "id": "dependencies",
+      "name": "Dependencies",
+      "result": "pass",
+      "detail": "Python 3 standard library. The treg and Monid connectors are optional; without them the gate marks the missing rows UNKNOWN."
+    }
+  ]
+}
