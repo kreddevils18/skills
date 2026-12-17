@@ -22,6 +22,7 @@
 10. Judge each candidate page on the live URL now. It goes in only when all hold:
     - it is live (no 404, "pending review" or login) at its canonical URL;
     - it is about this entity only, under the same name, and links back to the site;
+    - its name, one-line description, logo and founder match the brand facts from step 4 word for word;
     - the account behind it belongs to the user and is verified.
     Always exclude the pages in `references/sameas-candidate-pages.md`. Give each page a verdict with one line of reason, and say what would make an excluded one eligible.
 11. Record the result (**smallest-change**). The official list goes in the site memory, merged into a section. Each `live` URL is a fact in the proof store (`references/proof.md`). Add a dated research log line.
