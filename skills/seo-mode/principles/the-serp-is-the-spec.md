@@ -1,6 +1,6 @@
 # The SERP is the spec
 
-The live results in the target market define the page's format (tool, list, guide, comparison, product page), depth and subtopics. Match that consensus, then add one thing it lacks. A page that only matches gives Google no reason to replace the incumbent. A page that ignores the consensus is the wrong page.
+The live top 5 in the target market set the page's format, depth and subtopics. Match that consensus, then add one thing it lacks.
 
 - Lock intent and format per keyword from the live top 5. No lock, no draft.
 - 3 or more of the top 5 with an interactive tool: the page is a tool. 3 or more lists: open with a list or comparison table.

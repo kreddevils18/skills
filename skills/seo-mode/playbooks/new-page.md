@@ -2,7 +2,7 @@
 
 **You own the page plan. Delegate writing and code, review both.** Input: keywords that passed the gate. Without a PASS row, run Keyword research first.
 
-1. Lock the intent from the top 5 (**the-serp-is-the-spec**). Three or more tool pages means build a tool, three or more lists means write a list. A mixed SERP is two intents: pick one or skip. Then read the top 5 pages for the consensus: subtopics that 3 or more cover are required, and the page lands inside their word-count range. Name in the PR the one thing the page adds that no top 5 page has: our data, a test, a missing table or tool, a corrected figure (**proof-over-prose**).
+1. Lock the intent from the top 5 (**the-serp-is-the-spec**). Three or more tool pages means build a tool, three or more lists means write a list. A mixed SERP is two intents: pick one or skip. Read the top 5 for the consensus and name the gain in the PR (**the-serp-is-the-spec**).
 2. No existing URL owns the intent (**one-page-per-intent**). Check the sitemap and ranked keywords.
 3. Comparison or alternatives pages follow `references/on-page.md`. Score us against each competitor on each buyer trigger. Lose every trigger and the page does not ship. Report that as the answer.
 4. Name the data shape: URL, title, H1, sections, schema type, links in and out, languages.
