@@ -29,7 +29,7 @@ Read a principle's file in `principles/` before applying it.
 **Search**
 
 - **demand-before-pages.** Deciding what to build or write.
-- **the-serp-is-the-spec.** Choosing a page's format, depth and angle.
+- **the-serp-is-the-spec.** Choosing a page's format, depth, subtopics and the one gain over the top 5.
 - **one-page-per-intent.** Adding, merging or redirecting pages.
 - **proof-over-prose.** Writing or refreshing content.
 - **measure-with-the-lag.** Reading a ranking or traffic change.
@@ -99,7 +99,7 @@ Copy the matching `playbooks/<name>.md` steps into the todo list first. If none 
 | links | Link prospects and outreach drafts; nothing is sent without the user. |
 | report | Rank and traffic tracking, the outcomes table. |
 | migration | Domain change, subdomain to subfolder move, or bulk slug rename. |
-| entity | Official brand profiles in schema.org `sameAs`. |
+| entity | Official brand profiles in schema.org `sameAs`, with the same name, description and logo everywhere. |
 | preferred-source | Google's "Preferred source" button for news or blog sites. |
 | ship | No-comments pass, PR, deploy hand-off, live check and outcomes row for any site change. |
 | setup | First run: model per role, research spend, connectors, site memory. |
